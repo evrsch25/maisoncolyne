@@ -22,11 +22,11 @@ const PrestationDetail = () => {
   return (
     <div className="animate-fade-in">
       {/* Back Button */}
-      <div className="bg-beige-light py-3 sm:py-4">
-        <div className="container-custom px-4 sm:px-6 lg:px-8">
+      <div className="bg-ivory py-3 sm:py-4 border-b border-ink/10">
+        <div className="container-custom">
           <Link
             to="/prestations"
-            className="inline-flex items-center space-x-2 text-brown hover:text-brown-dark transition-colors text-sm sm:text-base"
+            className="inline-flex items-center space-x-2 text-xs uppercase tracking-editorial text-muted hover:text-ink transition-colors"
           >
             <ArrowLeft size={18} className="sm:w-5 sm:h-5" />
             <span>Retour aux prestations</span>

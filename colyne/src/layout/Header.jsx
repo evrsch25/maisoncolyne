@@ -68,7 +68,6 @@ const Header = () => {
         label: prestation.title || prestation.name || 'Prestation'
       }));
     }
-
     return [
       { path: '/prestation/seance-grossesse', label: 'Séance Grossesse' },
       { path: '/prestation/nouveau-ne', label: 'Nouveau-né' },
@@ -80,66 +79,77 @@ const Header = () => {
 
   const menuItems = [
     { path: '/', label: 'Accueil' },
-    { 
-      path: '/prestations', 
-      label: 'Prestations',
-      submenu: prestationsSubmenu
-    },
+    { path: '/prestations', label: 'Prestations', submenu: prestationsSubmenu },
     { path: '/portfolio', label: 'Portfolio' },
     { path: '/a-propos', label: 'À propos' },
     { path: '/blog', label: 'Blog' },
     { path: '/contact', label: 'Contact' },
   ];
 
-  // Séparer les menus en deux groupes
-  const leftMenuItems = menuItems.slice(0, 3); // Accueil, Prestations, Portfolio
-  const rightMenuItems = menuItems.slice(3); // À propos, Blog, Contact
+  const leftMenuItems = menuItems.slice(0, 3);
+  const rightMenuItems = menuItems.slice(3);
+
+  const navLinkClass = ({ isActive }) =>
+    `text-[11px] sm:text-xs uppercase tracking-editorial font-medium transition-colors duration-300 ${
+      isActive ? 'text-accent' : 'text-ink hover:text-accent'
+    }`;
+
+  const Wordmark = () => (
+    <span className="inline-flex flex-col items-center">
+      <span className="font-masthead text-[1.65rem] sm:text-3xl lg:text-[2.75rem] text-ink">
+        Maison Colyne
+      </span>
+      <span className="mt-1.5 h-px w-10 bg-accent" aria-hidden="true" />
+    </span>
+  );
+
+  const LogoBlock = ({ className = '' }) => (
+    <Link to="/" className={`flex items-center ${className}`} onClick={() => setIsMenuOpen(false)}>
+      {logo ? (
+        <img
+          src={getImageUrl(logo.image)}
+          alt={logo.alt || 'Maison Colyne'}
+          className="h-14 sm:h-20 lg:h-24 w-auto object-contain"
+        />
+      ) : (
+        <Wordmark />
+      )}
+    </Link>
+  );
 
   return (
     <header
-      className="sticky top-0 z-50 transition-transform duration-300"
+      className="sticky top-0 z-50 transition-transform duration-300 border-b border-ink/10"
       style={{
-        backgroundColor: '#FFFBF6',
+        backgroundColor: 'var(--color-ivory)',
         transform: visible ? 'translateY(0)' : 'translateY(-100%)',
       }}
     >
-      <div className="container-custom px-4 sm:px-6 lg:px-8">
+      <div className="container-custom">
         <div className="flex items-center justify-between h-20 sm:h-28 lg:h-36">
-          {/* Navigation Gauche Desktop */}
-          <nav className="hidden lg:flex items-center space-x-6 flex-1 justify-end">
+          {/* Nav gauche — desktop */}
+          <nav className="hidden lg:flex items-center gap-8 flex-1 justify-end">
             {leftMenuItems.map((item) => (
               <div
                 key={item.path}
-                className="relative group"
+                className="relative"
                 onMouseEnter={() => item.submenu && setActiveSubmenu(item.path)}
                 onMouseLeave={() => setActiveSubmenu(null)}
               >
-                <NavLink
-                  to={item.path}
-                  className={({ isActive }) =>
-                    `hover:text-green transition-colors duration-300 font-medium ${
-                      isActive ? 'text-green border-b-2 border-green' : ''
-                    }`
-                  }
-                  style={{ color: '#3C1518' }}
-                >
+                <NavLink to={item.path} className={navLinkClass}>
                   {item.label}
                 </NavLink>
-
-                {/* Sous-menu */}
                 {item.submenu && activeSubmenu === item.path && (
                   <motion.div
-                    initial={{ opacity: 0, y: -10 }}
+                    initial={{ opacity: 0, y: -6 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    className="absolute top-full left-0 mt-0 w-56 bg-white shadow-lg rounded-md py-2 z-50"
+                    className="absolute top-full left-0 mt-0 w-56 bg-ivory border border-ink/10 py-3 z-50"
                   >
                     {item.submenu.map((subItem) => (
                       <Link
                         key={subItem.path}
                         to={subItem.path}
-                        className="block px-4 py-2 hover:bg-beige-light hover:text-green transition-colors"
-                        style={{ color: '#3C1518' }}
+                        className="block px-4 py-2 text-xs uppercase tracking-editorial text-ink hover:text-accent transition-colors"
                       >
                         {subItem.label}
                       </Link>
@@ -150,127 +160,60 @@ const Header = () => {
             ))}
           </nav>
 
-          {/* Logo au centre */}
-          <Link to="/" className="flex items-center mx-4 lg:mx-8">
-            {logo ? (
-              <img 
-                src={getImageUrl(logo.image)} 
-                alt={logo.alt || "Colyne Photographe"} 
-                className="h-16 sm:h-24 lg:h-32 xl:h-36 w-auto object-contain"
-              />
-            ) : (
-              <h1 className="text-xl sm:text-2xl lg:text-3xl font-display font-bold text-brown-dark">
-                Colyne <span className="text-green">Photographe</span>
-              </h1>
-            )}
-          </Link>
+          {/* Logo unique : desktop centré, mobile à gauche */}
+          <LogoBlock className="hidden lg:flex mx-10" />
+          <LogoBlock className="lg:hidden" />
 
-          {/* Navigation Droite Desktop */}
-          <nav className="hidden lg:flex items-center space-x-6 flex-1 justify-start">
+          {/* Nav droite — desktop */}
+          <nav className="hidden lg:flex items-center gap-8 flex-1 justify-start">
             {rightMenuItems.map((item) => (
-              <div
-                key={item.path}
-                className="relative group"
-                onMouseEnter={() => item.submenu && setActiveSubmenu(item.path)}
-                onMouseLeave={() => setActiveSubmenu(null)}
-              >
-                <NavLink
-                  to={item.path}
-                  className={({ isActive }) =>
-                    `hover:text-green transition-colors duration-300 font-medium ${
-                      isActive ? 'text-green border-b-2 border-green' : ''
-                    }`
-                  }
-                  style={{ color: '#3C1518' }}
-                >
-                  {item.label}
-                </NavLink>
-
-                {/* Sous-menu */}
-                {item.submenu && activeSubmenu === item.path && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    className="absolute top-full left-0 mt-0 w-56 bg-white shadow-lg rounded-md py-2 z-50"
-                  >
-                    {item.submenu.map((subItem) => (
-                      <Link
-                        key={subItem.path}
-                        to={subItem.path}
-                        className="block px-4 py-2 hover:bg-beige-light hover:text-green transition-colors"
-                        style={{ color: '#3C1518' }}
-                      >
-                        {subItem.label}
-                      </Link>
-                    ))}
-                  </motion.div>
-                )}
-              </div>
+              <NavLink key={item.path} to={item.path} className={navLinkClass}>
+                {item.label}
+              </NavLink>
             ))}
           </nav>
 
-          {/* Logo Mobile (à gauche) */}
-          <Link to="/" className="lg:hidden flex items-center">
-            {logo ? (
-              <img 
-                src={getImageUrl(logo.image)} 
-                alt={logo.alt || "Colyne Photographe"} 
-                className="h-14 sm:h-20 w-auto object-contain"
-              />
-            ) : (
-              <h1 className="text-base sm:text-xl font-display font-bold text-brown-dark">
-                Colyne <span className="text-green">Photographe</span>
-              </h1>
-            )}
-          </Link>
-
-          {/* Bouton Menu Mobile (à droite) */}
+          {/* Menu mobile */}
           <button
             onClick={toggleMenu}
-            className="lg:hidden text-gray-700 hover:text-green transition-colors p-2"
-            aria-label="Toggle menu"
+            className="lg:hidden text-ink hover:text-accent transition-colors p-2"
+            aria-label="Menu"
           >
-            {isMenuOpen ? <X size={24} className="sm:w-7 sm:h-7" /> : <Menu size={24} className="sm:w-7 sm:h-7" />}
+            {isMenuOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
         </div>
       </div>
 
-      {/* Menu Mobile */}
       <AnimatePresence>
         {isMenuOpen && (
           <motion.div
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            className="lg:hidden bg-white border-t border-gray-200 max-h-[calc(100vh-5rem)] overflow-y-auto"
+            className="lg:hidden bg-ivory border-t border-ink/10 max-h-[calc(100vh-5rem)] overflow-y-auto"
           >
-            <nav className="container-custom px-4 py-4 space-y-2">
+            <nav className="container-custom py-6 space-y-1">
               {menuItems.map((item) => (
                 <div key={item.path}>
                   <NavLink
                     to={item.path}
                     onClick={() => !item.submenu && toggleMenu()}
                     className={({ isActive }) =>
-                      `block py-2 hover:text-green transition-colors font-medium ${
-                        isActive ? 'text-green font-semibold' : ''
+                      `block py-3 text-xs uppercase tracking-editorial ${
+                        isActive ? 'text-accent' : 'text-ink'
                       }`
                     }
-                    style={{ color: '#3C1518' }}
                   >
                     {item.label}
                   </NavLink>
-
-                  {/* Sous-menu mobile */}
                   {item.submenu && (
-                    <div className="ml-4 mt-2 space-y-2">
+                    <div className="ml-4 mb-2 space-y-1 border-l border-ink/10 pl-4">
                       {item.submenu.map((subItem) => (
                         <Link
                           key={subItem.path}
                           to={subItem.path}
                           onClick={toggleMenu}
-                          className="block py-1 text-sm hover:text-green transition-colors"
-                          style={{ color: '#3C1518' }}
+                          className="block py-2 text-[11px] uppercase tracking-editorial text-muted hover:text-accent"
                         >
                           {subItem.label}
                         </Link>
@@ -288,4 +231,3 @@ const Header = () => {
 };
 
 export default Header;
-

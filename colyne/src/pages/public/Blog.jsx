@@ -25,7 +25,7 @@ const Blog = () => {
   return (
     <div className="animate-fade-in">
       {/* Hero */}
-      <section className="section-padding bg-beige-light">
+      <section className="section-padding bg-ivory">
         <div className="container-custom">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -33,12 +33,12 @@ const Blog = () => {
             transition={{ duration: 0.6 }}
             className="max-w-3xl mx-auto text-center"
           >
-            <h1 className="text-4xl md:text-5xl font-display font-bold text-brown-dark mb-6">
+            <p className="eyebrow mb-4">Journal</p>
+            <h1 className="font-display text-4xl md:text-6xl text-ink mb-6">
               Le Blog
             </h1>
-            <p className="text-lg text-gray-700 leading-relaxed mb-8">
-              Conseils, inspirations, coulisses de mes séances et actualités. 
-              Plongez dans mon univers photographique !
+            <p className="text-muted leading-relaxed mb-8">
+              Conseils, inspirations et coulisses.
             </p>
 
             {/* Search Bar */}

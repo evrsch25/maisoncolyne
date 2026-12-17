@@ -38,10 +38,10 @@ const HeroCarousel = ({ images, autoplay = true, interval = 5000, className = ''
               Capturer l&apos;essence de vos moments précieux
             </h1>
             <p className="text-base sm:text-lg md:text-xl lg:text-2xl mb-6 sm:mb-8 text-gray-200">
-              Photographe professionnelle à Oye-plage
+              Portrait féminin, maternité & famille
             </p>
-            <a href="#services" className="btn-primary inline-block text-sm sm:text-base">
-              Découvrir mes services
+            <a href="#services" className="btn-primary">
+              Découvrir les séances
             </a>
           </div>
         </div>
@@ -87,8 +87,8 @@ const HeroCarousel = ({ images, autoplay = true, interval = 5000, className = ''
             <p className="text-base sm:text-lg md:text-xl lg:text-2xl mb-6 sm:mb-8 text-gray-200">
               {slides[currentIndex].subtitle}
             </p>
-            <a href="#services" className="btn-primary inline-block text-sm sm:text-base">
-              Découvrir mes services
+            <a href="#services" className="btn-primary">
+              Découvrir les séances
             </a>
           </motion.div>
         </AnimatePresence>

@@ -99,7 +99,7 @@ const NewsPopup = () => {
           >
             {/* Header */}
             <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100"
-              style={{ background: 'linear-gradient(135deg, #3C1518, #6B3A2A)' }}
+              style={{ background: 'var(--color-ink)' }}
             >
               <div className="flex items-center gap-2 text-white">
                 <Megaphone size={18} />
@@ -166,8 +166,8 @@ const NewsPopup = () => {
         onClick={open ? handleClose : handleOpen}
         whileHover={{ scale: 1.08 }}
         whileTap={{ scale: 0.95 }}
-        className="relative w-14 h-14 rounded-full shadow-lg flex items-center justify-center text-white"
-        style={{ background: 'linear-gradient(135deg, #3C1518, #6B3A2A)' }}
+        className="relative w-14 h-14 shadow-lg flex items-center justify-center text-ivory"
+        style={{ background: 'var(--color-accent)' }}
         aria-label="Voir les actualités"
       >
         <Megaphone size={22} />

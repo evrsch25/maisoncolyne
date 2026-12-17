@@ -2,10 +2,10 @@ const mongoose = require('mongoose');
 
 const configSchema = new mongoose.Schema({
   site: {
-    name: { type: String, default: 'Colyne Photographe' },
-    tagline: { type: String, default: 'Photographe professionnelle à Oye-plage' },
+    name: { type: String, default: 'Maison Colyne' },
+    tagline: { type: String, default: 'Portrait féminin, maternité & famille' },
     description: { type: String },
-    location: { type: String, default: 'Oye-plage, France' }
+    location: { type: String, default: 'Rouffignac-Saint-Cernin-De-Reilhac, France' }
   },
   hero: {
     slides: [{
@@ -29,10 +29,33 @@ const configSchema = new mongoose.Schema({
     shortDescription: { type: String },
     fullDescription: { type: String },
     philosophy: { type: String },
+    introTitle: { type: String, default: 'À propos' },
+    introText: { type: String },
     equipment: [{
       name: String,
       description: String
     }]
+  },
+  home: {
+    duoBlocks: [{
+      title: { type: String, default: '' },
+      text: { type: String, default: '' },
+      image: { type: String, default: '' },
+      order: { type: Number, default: 0 }
+    }]
+  },
+  awards: [{
+    title: { type: String, required: true },
+    year: { type: String, default: '' },
+    description: { type: String, default: '' },
+    order: { type: Number, default: 0 }
+  }],
+  theme: {
+    ivory: { type: String, default: '#FFFFFF' },
+    linen: { type: String, default: '#F5F5F5' },
+    ink: { type: String, default: '#0A0A0A' },
+    muted: { type: String, default: '#6B6B6B' },
+    accent: { type: String, default: '#A68A5B' }
   },
   testimonials: [{
     name: { type: String, required: true },
@@ -51,7 +74,6 @@ const configSchema = new mongoose.Schema({
   }
 });
 
-// Il ne devrait y avoir qu'une seule configuration
 configSchema.statics.getConfig = async function() {
   let config = await this.findOne();
   if (!config) {
@@ -66,4 +88,3 @@ configSchema.pre('save', function(next) {
 });
 
 module.exports = mongoose.model('Config', configSchema);
-

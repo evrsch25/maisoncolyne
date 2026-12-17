@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { DataProvider } from './context/DataContext';
 import { AuthProvider } from './context/AuthContext';
+import ThemeProvider from './components/ThemeProvider';
 
 // Layouts
 import LayoutPublic from './layout/LayoutPublic';
@@ -47,6 +48,7 @@ function App() {
   return (
     <AuthProvider>
       <DataProvider>
+        <ThemeProvider>
         <Router>
           <ScrollToTop />
           <Routes>
@@ -83,6 +85,7 @@ function App() {
             </Route>
           </Routes>
         </Router>
+        </ThemeProvider>
       </DataProvider>
     </AuthProvider>
   );

@@ -1,17 +1,17 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Award } from 'lucide-react';
 import { portfolioAPI, getImageUrl } from '../../utils/api';
 import usePageTitle from '../../hooks/usePageTitle';
 import LazyImage from '../../components/LazyImage';
 
-const sortImagesByDate = (images) => {
-  return [...images].sort((a, b) => {
+const sortImagesByDate = (images) =>
+  [...images].sort((a, b) => {
     const dateA = a.createdAt ? new Date(a.createdAt) : 0;
     const dateB = b.createdAt ? new Date(b.createdAt) : 0;
     return dateA - dateB;
   });
-};
 
 const Portfolio = () => {
   usePageTitle('Portfolio');
@@ -27,11 +27,9 @@ const Portfolio = () => {
     setLoading(true);
     try {
       const response = await portfolioAPI.getAll();
-      if (response.success) {
-        setGalleryImages(sortImagesByDate(response.data));
-      }
-    } catch (error) {
-      console.error('Erreur lors du chargement du portfolio:', error);
+      if (response.success) setGalleryImages(sortImagesByDate(response.data));
+    } catch (e) {
+      console.error(e);
     } finally {
       setLoading(false);
     }
@@ -47,53 +45,35 @@ const Portfolio = () => {
     { value: 'portrait-feminin', label: 'Portrait féminin' },
   ];
 
-  const filteredImages = activeFilter === 'all'
-    ? galleryImages
-    : activeFilter === 'titrees'
-      ? galleryImages.filter(img => img.titree === true)
-      : galleryImages.filter(img => img.category === activeFilter);
+  const filteredImages =
+    activeFilter === 'all'
+      ? galleryImages
+      : activeFilter === 'titrees'
+        ? galleryImages.filter((img) => img.titree === true)
+        : galleryImages.filter((img) => img.category === activeFilter);
 
   return (
-    <div className="animate-fade-in">
-      {/* Header */}
-      <section className="section-padding bg-beige-light">
+    <div className="animate-fade-in bg-ivory">
+      <section className="pt-16 md:pt-24 pb-10">
         <div className="container-custom">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="max-w-3xl mx-auto text-center"
-          >
-            <h1 className="text-4xl md:text-5xl font-display font-bold text-brown-dark mb-6">
-              Portfolio
-            </h1>
-            <p className="text-lg text-gray-700 leading-relaxed">
-              Découvrez une sélection de mes plus belles créations. Chaque image raconte une histoire, 
-              capture une émotion et immortalise un moment précieux.
-            </p>
-          </motion.div>
+          <h1 className="font-display text-4xl md:text-6xl text-ink">Work</h1>
         </div>
       </section>
 
-      {/* Filters */}
-      <section className="py-8 bg-white sticky top-20 z-40 border-b border-gray-200">
+      <section className="py-4 border-y border-ink/10 sticky top-0 z-30 bg-ivory/95 backdrop-blur-sm">
         <div className="container-custom">
-          <div className="flex flex-wrap justify-center gap-4">
+          <div className="flex flex-wrap gap-x-6 gap-y-2">
             {filters.map((filter) => (
               <button
                 key={filter.value}
                 onClick={() => setActiveFilter(filter.value)}
-                className={`inline-flex items-center gap-2 px-6 py-2 rounded-full font-medium transition-all duration-300 ${
+                className={`inline-flex items-center gap-1.5 text-[11px] uppercase tracking-editorial transition-colors ${
                   activeFilter === filter.value
-                    ? filter.icon
-                      ? 'bg-amber-500 text-white shadow-lg'
-                      : 'bg-brown text-white shadow-lg'
-                    : filter.icon
-                      ? 'bg-amber-50 text-amber-700 hover:bg-amber-100'
-                      : 'bg-gray-100 text-gray-700 hover:bg-beige hover:text-brown'
+                    ? 'text-accent'
+                    : 'text-muted hover:text-ink'
                 }`}
               >
-                {filter.icon && <Award size={15} />}
+                {filter.icon && <Award size={11} />}
                 {filter.label}
               </button>
             ))}
@@ -101,85 +81,55 @@ const Portfolio = () => {
         </div>
       </section>
 
-      {/* Gallery */}
-      <section className="section-padding bg-white">
-        <div className="container-custom">
-          {loading ? (
-            <div className="flex items-center justify-center py-20">
-              <div className="text-center">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-rose-600 mx-auto"></div>
-                <p className="mt-4 text-gray-600">Chargement du portfolio...</p>
-              </div>
-            </div>
-          ) : filteredImages.length === 0 ? (
-            <div className="text-center py-20">
-              <p className="text-gray-600 text-lg">Aucune image à afficher</p>
-            </div>
-          ) : (
-            <div className="columns-1 md:columns-2 gap-6 space-y-6">
-              {filteredImages.map((image, index) => (
-                <motion.div
-                  key={image._id}
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ duration: 0.5, delay: index * 0.05 }}
-                  className="break-inside-avoid group relative overflow-hidden rounded-lg shadow-lg cursor-pointer"
-                >
-                  <LazyImage
-                    src={getImageUrl(image.image)}
-                    alt={image.title || 'Portfolio'}
-                    className="w-full h-auto transition-transform duration-500 group-hover:scale-110"
-                  />
-                  {image.titree && (
-                    <div className="absolute top-3 right-3 flex items-center gap-1 px-2 py-1 bg-amber-500/90 backdrop-blur-sm text-white rounded-full text-xs font-medium z-10">
-                      <Award size={12} />
-                      Titrée
-                    </div>
-                  )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-6">
+      <section className="py-6 md:py-8">
+        {loading ? (
+          <p className="text-center text-muted py-24">Chargement…</p>
+        ) : filteredImages.length === 0 ? (
+          <p className="text-center text-muted py-24">Aucune image</p>
+        ) : (
+          <div className="columns-1 sm:columns-2 lg:columns-3 gap-2 px-2 space-y-2">
+            {filteredImages.map((image, index) => (
+              <motion.div
+                key={image._id}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.4, delay: Math.min(index * 0.02, 0.3) }}
+                className="break-inside-avoid relative group overflow-hidden"
+              >
+                <LazyImage
+                  src={getImageUrl(image.image)}
+                  alt={image.title || 'Portfolio'}
+                  className="w-full h-auto block"
+                />
+                {image.titree && (
+                  <div className="absolute top-3 right-3 flex items-center gap-1 text-[10px] uppercase tracking-editorial text-ivory bg-ink/70 px-2 py-1">
+                    <Award size={10} /> Titrée
+                  </div>
+                )}
+                {(image.title || image.category) && (
+                  <div className="absolute inset-0 bg-ink/0 group-hover:bg-ink/35 transition-colors flex items-end p-4 opacity-0 group-hover:opacity-100">
                     <div>
-                      {image.title && (
-                        <p className="text-white font-display font-semibold text-lg">
-                          {image.title}
-                        </p>
-                      )}
-                      <p className="text-beige-light text-sm capitalize">
-                        {filters.find(f => f.value === image.category)?.label}
+                      {image.title && <p className="text-ivory font-display text-lg">{image.title}</p>}
+                      <p className="text-ivory/60 text-[10px] uppercase tracking-editorial mt-1">
+                        {filters.find((f) => f.value === image.category)?.label}
                       </p>
                     </div>
                   </div>
-                </motion.div>
-              ))}
-            </div>
-          )}
-        </div>
+                )}
+              </motion.div>
+            ))}
+          </div>
+        )}
       </section>
 
-      {/* CTA */}
-      <section className="section-padding bg-beige-light">
-        <div className="container-custom">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.6 }}
-            viewport={{ once: true }}
-            className="bg-white rounded-2xl shadow-xl p-8 md:p-12 text-center max-w-4xl mx-auto"
-          >
-            <h2 className="text-3xl md:text-4xl font-display font-bold text-brown-dark mb-4">
-              Vous aimez mon travail ?
-            </h2>
-            <p className="text-lg text-gray-600 mb-8 max-w-2xl mx-auto">
-              Contactez-moi pour discuter de votre projet et créer ensemble des images qui vous ressemblent
-            </p>
-            <a href="/contact" className="btn-primary text-lg">
-              Me contacter
-            </a>
-          </motion.div>
-        </div>
+      <section className="py-24 md:py-32 text-center">
+        <p className="font-display text-2xl md:text-3xl text-ink mb-8">Une séance&nbsp;?</p>
+        <Link to="/contact" className="link-editorial">
+          Écrire
+        </Link>
       </section>
     </div>
   );
 };
 
 export default Portfolio;
-

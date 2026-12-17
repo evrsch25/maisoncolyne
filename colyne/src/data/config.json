@@ -1,63 +1,54 @@
 {
   "site": {
-    "name": "Colyne Photographe",
-    "tagline": "Photographe professionnelle à Oye-plage",
-    "description": "Capturer l'essence de vos moments précieux avec sensibilité et créativité",
-    "location": "Oye-plage, France"
+    "name": "Maison Colyne",
+    "tagline": "Portrait féminin, maternité & famille",
+    "description": "Photographie haut de gamme — portrait féminin, maternité et famille",
+    "location": "Rouffignac-Saint-Cernin-De-Reilhac, France"
   },
   "contact": {
-    "email": "contact@colynephotographe.fr",
-    "phone": "+33 6 12 34 56 78",
-    "address": "Oye-plage, 62215, France",
-    "messenger": "https://m.me/colynephotographe"
+    "email": "maisoncolyne@gmail.com",
+    "phone": "+33 6 67 91 47 07",
+    "address": "1840 route d'Aquitaine, 24580 Rouffignac-Saint-Cernin-De-Reilhac",
+    "messenger": ""
   },
   "social": {
-    "instagram": "https://instagram.com/colynephotographe",
-    "facebook": "https://facebook.com/colynephotographe",
-    "pinterest": "https://pinterest.com/colynephotographe"
+    "instagram": "https://www.instagram.com/maison_colyne",
+    "facebook": "https://www.facebook.com/profile.php?id=100088668435009",
+    "pinterest": ""
   },
   "about": {
-    "shortDescription": "Photographe passionnée basée à Oye-plage, je capture vos moments les plus précieux avec authenticité et douceur.",
-    "fullDescription": "Depuis plus de 10 ans, j'immortalise les émotions et les instants uniques de la vie. Ma démarche artistique se concentre sur la lumière naturelle, l'authenticité des moments et la beauté simple du quotidien.",
-    "philosophy": "Chaque séance photo est une expérience unique, un moment de partage et de complicité. Mon objectif est de vous mettre à l'aise pour révéler votre vraie beauté.",
-    "equipment": [
+    "shortDescription": "Photographe passionnée, je capture vos moments les plus précieux avec authenticité et exigence.",
+    "fullDescription": "Depuis toujours, la photographie fait partie de ma vie. Aujourd'hui, à Maison Colyne, je vous accueille dans un univers doux et exigeant, où chaque séance est pensée pour vous ressembler.",
+    "introTitle": "Mon portrait",
+    "introText": "Derrière l'objectif, Colyne — photographe passionnée par la lumière naturelle et les émotions vraies.\n\nMon entreprise est née en même temps que ma deuxième fille. Grâce au travail, à l'envie, et au soutien d'une formidable formatrice, j'ai donné vie à ce rêve : photographier vos plus beaux instants.\n\nAujourd'hui, à Maison Colyne, je vous accueille dans un univers doux et chaleureux. Mon style est lumineux, naturel et intemporel.",
+    "philosophy": "Chaque séance photo est une expérience unique. Mon objectif : vous mettre à l'aise pour révéler votre vraie beauté.",
+    "equipment": []
+  },
+  "home": {
+    "duoBlocks": [
       {
-        "name": "Canon EOS R5",
-        "description": "Pour une qualité d'image exceptionnelle"
+        "title": "Le regard",
+        "text": "Portrait féminin. Lumière juste. Rien de trop.",
+        "image": "",
+        "order": 0
       },
       {
-        "name": "Objectif 50mm f/1.2",
-        "description": "Pour un bokeh naturel et doux"
-      },
-      {
-        "name": "Objectif 85mm f/1.8",
-        "description": "Idéal pour les portraits"
+        "title": "La présence",
+        "text": "Maternité & famille — des images qui tiennent.",
+        "image": "",
+        "order": 1
       }
     ]
   },
-  "testimonials": [
-    {
-      "id": 1,
-      "name": "Sophie M.",
-      "service": "Séance grossesse",
-      "text": "Une expérience inoubliable ! Colyne a su capturer la magie de ce moment unique avec beaucoup de douceur et de professionnalisme.",
-      "rating": 5
-    },
-    {
-      "id": 2,
-      "name": "Julie & Marc",
-      "service": "Mariage",
-      "text": "Des photos magnifiques qui nous font revivre notre plus beau jour à chaque fois. Merci pour votre talent et votre bienveillance.",
-      "rating": 5
-    },
-    {
-      "id": 3,
-      "name": "Émilie L.",
-      "service": "Portrait famille",
-      "text": "Colyne a su mettre toute la famille à l'aise, même nos enfants les plus timides ! Les photos sont splendides.",
-      "rating": 5
-    }
-  ],
+  "awards": [],
+  "theme": {
+    "ivory": "#FFFFFF",
+    "linen": "#F5F5F5",
+    "ink": "#0A0A0A",
+    "muted": "#6B6B6B",
+    "accent": "#A68A5B"
+  },
+  "testimonials": [],
   "faq": [
     {
       "question": "Combien de temps à l'avance dois-je réserver ?",
@@ -65,20 +56,7 @@
     },
     {
       "question": "Quand vais-je recevoir mes photos ?",
-      "answer": "Vous recevrez vos photos retouchées dans un délai de 2 à 3 semaines après la séance. Un aperçu peut être envoyé plus rapidement sur demande."
-    },
-    {
-      "question": "Puis-je choisir les photos que je souhaite garder ?",
-      "answer": "Oui, je vous partage d'abord une sélection de photos et vous pourrez choisir celles que vous souhaitez voir retouchées selon votre formule."
-    },
-    {
-      "question": "Que se passe-t-il en cas de mauvais temps pour une séance extérieure ?",
-      "answer": "Nous pouvons reporter la séance sans frais. Je vous contacte la veille pour confirmer ou reprogrammer selon la météo."
-    },
-    {
-      "question": "Proposez-vous des albums photo ?",
-      "answer": "Oui, je propose différents formats d'albums premium en option. Contactez-moi pour plus de détails et tarifs."
+      "answer": "Vous recevrez vos photos retouchées dans un délai de 2 à 3 semaines après la séance."
     }
   ]
 }
-
