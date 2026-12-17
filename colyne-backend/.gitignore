@@ -29,3 +29,9 @@ Thumbs.db
 *.swp
 *.swo
 *~
+
+# Base de données locale (npm run dev:local)
+.local-db/
+
+# Images redimensionnées à la volée
+.image-cache/

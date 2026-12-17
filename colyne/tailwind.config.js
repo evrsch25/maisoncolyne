@@ -12,7 +12,6 @@ export default {
         ink: 'rgb(var(--rgb-ink) / <alpha-value>)',
         muted: 'rgb(var(--rgb-muted) / <alpha-value>)',
         accent: 'rgb(var(--rgb-accent) / <alpha-value>)',
-        bordeaux: 'rgb(var(--rgb-accent) / <alpha-value>)',
         primary: {
           50: 'rgb(var(--rgb-ivory) / <alpha-value>)',
           100: 'rgb(var(--rgb-ivory) / <alpha-value>)',
@@ -39,9 +38,8 @@ export default {
         },
       },
       fontFamily: {
-        display: ['Newsreader', 'Times New Roman', 'Georgia', 'serif'],
-        masthead: ['Newsreader', 'Times New Roman', 'Georgia', 'serif'],
-        sans: ['Source Sans 3', 'system-ui', 'sans-serif'],
+        display: ['"Bodoni Moda Variable"', 'Didot', '"Bodoni MT"', 'Georgia', 'serif'],
+        sans: ['"Jost Variable"', 'Futura', '"Century Gothic"', 'system-ui', 'sans-serif'],
       },
       letterSpacing: {
         editorial: '0.18em',

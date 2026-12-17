@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Send, CheckCircle, AlertTriangle } from 'lucide-react';
+import { AlertTriangle } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { contactAPI } from '../utils/api';
 
@@ -58,15 +58,13 @@ const ContactForm = () => {
   if (isSubmitted) {
     return (
       <motion.div
-        initial={{ opacity: 0, scale: 0.9 }}
-        animate={{ opacity: 1, scale: 1 }}
-        className="bg-green-50 border-2 border-green-500 rounded-lg p-6 sm:p-8 text-center"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        role="status"
+        className="py-16"
       >
-        <CheckCircle size={48} className="mx-auto text-green-500 mb-3 sm:mb-4 sm:w-16 sm:h-16" />
-        <h3 className="text-xl sm:text-2xl font-display font-semibold text-gray-900 mb-2">
-          Message envoyé !
-        </h3>
-        <p className="text-sm sm:text-base text-gray-600">
+        <h3 className="title mb-4">Message envoyé</h3>
+        <p className="text-lg text-muted">
           Merci pour votre message. Je vous répondrai dans les plus brefs délais.
         </p>
       </motion.div>
@@ -74,10 +72,10 @@ const ContactForm = () => {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <form onSubmit={handleSubmit} className="space-y-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         <div>
-          <label htmlFor="firstName" className="block text-sm font-medium text-gray-700 mb-2">
+          <label htmlFor="firstName" className="block text-sm text-muted">
             Prénom *
           </label>
           <input
@@ -93,7 +91,7 @@ const ContactForm = () => {
         </div>
 
         <div>
-          <label htmlFor="lastName" className="block text-sm font-medium text-gray-700 mb-2">
+          <label htmlFor="lastName" className="block text-sm text-muted">
             Nom *
           </label>
           <input
@@ -109,9 +107,9 @@ const ContactForm = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         <div>
-          <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
+          <label htmlFor="email" className="block text-sm text-muted">
             Email *
           </label>
           <input
@@ -127,7 +125,7 @@ const ContactForm = () => {
         </div>
 
         <div>
-          <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-2">
+          <label htmlFor="phone" className="block text-sm text-muted">
             Téléphone
           </label>
           <input
@@ -143,7 +141,7 @@ const ContactForm = () => {
       </div>
 
       <div>
-        <label htmlFor="serviceType" className="block text-sm font-medium text-gray-700 mb-2">
+        <label htmlFor="serviceType" className="block text-sm text-muted">
           Type de séance *
         </label>
         <select
@@ -166,7 +164,7 @@ const ContactForm = () => {
       </div>
 
       <div>
-        <label htmlFor="preferredDate" className="block text-sm font-medium text-gray-700 mb-2">
+        <label htmlFor="preferredDate" className="block text-sm text-muted">
           Date souhaitée
         </label>
         <input
@@ -180,7 +178,7 @@ const ContactForm = () => {
       </div>
 
       <div>
-        <label htmlFor="message" className="block text-sm font-medium text-gray-700 mb-2">
+        <label htmlFor="message" className="block text-sm text-muted">
           Votre message *
         </label>
         <textarea
@@ -196,7 +194,7 @@ const ContactForm = () => {
       </div>
 
       {error && (
-        <div className="bg-red-50 border border-red-200 text-red-700 px-3 sm:px-4 py-2 sm:py-3 rounded-lg flex items-center gap-2 text-sm sm:text-base">
+        <div role="alert" className="border-t border-accent pt-3 text-accent flex items-center gap-2">
           <AlertTriangle size={16} className="flex-shrink-0 sm:w-[18px] sm:h-[18px]" />
           <span>{error}</span>
         </div>
@@ -205,18 +203,12 @@ const ContactForm = () => {
       <button
         type="submit"
         disabled={isSubmitting}
-        className="btn-primary w-full sm:w-auto flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed text-sm sm:text-base"
+        className="btn-primary w-full sm:w-auto disabled:opacity-50 disabled:cursor-not-allowed"
       >
         {isSubmitting ? (
-          <>
-            <div className="animate-spin rounded-full h-4 w-4 sm:h-5 sm:w-5 border-b-2 border-white" />
-            <span>Envoi en cours...</span>
-          </>
+          'Envoi en cours…'
         ) : (
-          <>
-            <Send size={18} className="sm:w-5 sm:h-5" />
-            <span>Envoyer le message</span>
-          </>
+          'Envoyer le message'
         )}
       </button>
     </form>

@@ -1,4 +1,5 @@
 const Portfolio = require('../models/Portfolio');
+const { getRatio } = require('../utils/imageRatio');
 
 // @desc    Récupérer toutes les images du portfolio
 // @route   GET /api/portfolio
@@ -14,10 +15,15 @@ exports.getAllPortfolioItems = async (req, res, next) => {
 
     const portfolioItems = await Portfolio.find(filter).sort({ order: 1, createdAt: -1 });
 
+    // Le ratio permet au site de réserver la bonne place avant le chargement
+    const data = await Promise.all(
+      portfolioItems.map(async (item) => ({ ...item.toObject(), ratio: await getRatio(item.image) }))
+    );
+
     res.status(200).json({
       success: true,
-      count: portfolioItems.length,
-      data: portfolioItems
+      count: data.length,
+      data
     });
   } catch (error) {
     next(error);

@@ -19,7 +19,10 @@ const PortfolioAdmin = () => {
     category: '',
     title: '',
     description: '',
-    titree: false
+    titree: false,
+    awardName: '',
+    awardLevel: '',
+    awardDate: ''
   });
 
   useEffect(() => {
@@ -76,7 +79,10 @@ const PortfolioAdmin = () => {
         category: item.category,
         title: item.title || '',
         description: item.description || '',
-        titree: item.titree || false
+        titree: item.titree || false,
+        awardName: item.awardName || '',
+        awardLevel: item.awardLevel || '',
+        awardDate: item.awardDate || ''
       });
     } else {
       setCurrentItem(null);
@@ -85,7 +91,10 @@ const PortfolioAdmin = () => {
         category: '',
         title: '',
         description: '',
-        titree: false
+        titree: false,
+        awardName: '',
+        awardLevel: '',
+        awardDate: ''
       });
     }
     setShowModal(true);
@@ -99,7 +108,10 @@ const PortfolioAdmin = () => {
         category: '',
         title: '',
         description: '',
-        titree: false
+        titree: false,
+        awardName: '',
+        awardLevel: '',
+        awardDate: ''
       });
   };
 
@@ -117,7 +129,10 @@ const PortfolioAdmin = () => {
         category: formData.category,
         title: formData.title,
         description: formData.description,
-        titree: formData.titree
+        titree: formData.titree,
+        awardName: formData.awardName,
+        awardLevel: formData.awardLevel,
+        awardDate: formData.awardDate
       };
 
       if (currentItem) {
@@ -410,7 +425,7 @@ const PortfolioAdmin = () => {
                     <Award size={20} className="text-amber-600" />
                     <div>
                       <p className="text-sm font-medium text-gray-800">Photo titrée</p>
-                      <p className="text-xs text-gray-500">Récompensée en concours photographique</p>
+                      <p className="text-xs text-gray-500">Mise en avant sur l'accueil et en tête du portfolio</p>
                     </div>
                   </div>
                   <button
@@ -427,6 +442,30 @@ const PortfolioAdmin = () => {
                     />
                   </button>
                 </div>
+
+                {formData.titree && (
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    {[
+                      ['awardName', 'Concours', 'Legacy Photography Awards'],
+                      ['awardLevel', 'Distinction', 'Mention honorable Or'],
+                      ['awardDate', 'Date', 'février 2026']
+                    ].map(([field, label, example]) => (
+                      <div key={field}>
+                        <label htmlFor={field} className="block text-sm font-medium text-gray-700 mb-2">
+                          {label}
+                        </label>
+                        <input
+                          id={field}
+                          type="text"
+                          value={formData[field]}
+                          onChange={(e) => setFormData({ ...formData, [field]: e.target.value })}
+                          className="input-field"
+                          placeholder={`Ex : ${example}`}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                )}
 
                 {/* Boutons */}
                 <div className="flex justify-end gap-3 pt-4 border-t">

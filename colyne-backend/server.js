@@ -70,7 +70,7 @@ app.use('/uploads', (req, res, next) => {
   res.header('Cross-Origin-Resource-Policy', 'cross-origin');
   res.header('Access-Control-Allow-Origin', '*');
   next();
-}, express.static(path.join(__dirname, 'uploads')));
+}, require('./middleware/resizeImage'), express.static(path.join(__dirname, 'uploads')));
 
 // Routes
 app.use('/api/auth', require('./routes/auth'));

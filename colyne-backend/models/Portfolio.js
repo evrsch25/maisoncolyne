@@ -29,6 +29,22 @@ const portfolioSchema = new mongoose.Schema({
     type: Boolean,
     default: false
   },
+  // Distinction obtenue, affichée quand la photo est titrée
+  awardName: {
+    type: String,
+    trim: true,
+    default: ''
+  },
+  awardLevel: {
+    type: String,
+    trim: true,
+    default: ''
+  },
+  awardDate: {
+    type: String,
+    trim: true,
+    default: ''
+  },
   order: {
     type: Number,
     default: 0

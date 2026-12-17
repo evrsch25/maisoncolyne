@@ -155,34 +155,22 @@ export const getImageUrl = (imagePath) => {
   return `${API_BASE_URL}${normalized}`;
 };
 
+const IMAGE_WIDTHS = [480, 900, 1400, 2000, 2800];
+
+/** Attributs src / srcSet d'une image de /uploads, redimensionnée par l'API. */
+export const getImageSources = (imagePath) => {
+  const url = encodeURI(getImageUrl(imagePath));
+  if (!url.includes('/uploads/')) return { src: url };
+  return {
+    src: `${url}?w=1400`,
+    srcSet: IMAGE_WIDTHS.map((w) => `${url}?w=${w} ${w}w`).join(', ')
+  };
+};
+
+// Le serveur fabrique la vignette à la demande : elle existe donc pour toutes les images.
 export const getThumbnailUrl = (imagePath) => {
-  if (!imagePath) return '';
-  if (imagePath.startsWith('http://') || imagePath.startsWith('https://')) {
-    const url = new URL(imagePath);
-    const parts = url.pathname.split('.');
-    if (parts.length > 1) {
-      const ext = parts.pop();
-      const base = parts.join('.');
-      return `${url.origin}${base}_thumb.${ext}`;
-    }
-    return imagePath;
-  }
-  const parts = imagePath.split('.');
-  if (parts.length > 1) {
-    const ext = parts.pop();
-    const base = parts.join('.');
-    const normalizedBase = base.startsWith('/') ? base : `/${base}`;
-    
-    // En production, utiliser le domaine actuel si API_BASE_URL pointe vers localhost
-    if (typeof window !== 'undefined' && window.location.protocol === 'https:') {
-      if (API_BASE_URL.includes('localhost') || API_BASE_URL.includes('127.0.0.1')) {
-        return `${window.location.origin}${normalizedBase}_thumb.${ext}`;
-      }
-    }
-    
-    return `${API_BASE_URL}${normalizedBase}_thumb.${ext}`;
-  }
-  return getImageUrl(imagePath);
+  const url = getImageUrl(imagePath);
+  return url.includes('/uploads/') ? `${url}?w=480` : url;
 };
 
 export default api;

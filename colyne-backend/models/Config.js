@@ -51,11 +51,11 @@ const configSchema = new mongoose.Schema({
     order: { type: Number, default: 0 }
   }],
   theme: {
-    ivory: { type: String, default: '#FFFFFF' },
-    linen: { type: String, default: '#F5F5F5' },
-    ink: { type: String, default: '#0A0A0A' },
-    muted: { type: String, default: '#6B6B6B' },
-    accent: { type: String, default: '#A68A5B' }
+    ivory: { type: String, default: '#F7F3EA' },
+    linen: { type: String, default: '#E8E0D2' },
+    ink: { type: String, default: '#11100E' },
+    muted: { type: String, default: '#6A6259' },
+    accent: { type: String, default: '#6B1724' }
   },
   testimonials: [{
     name: { type: String, required: true },

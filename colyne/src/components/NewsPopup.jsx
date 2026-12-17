@@ -95,7 +95,7 @@ const NewsPopup = () => {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
             transition={{ duration: 0.25 }}
-            className="w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden"
+            className="w-80 sm:w-96 bg-white border border-ink/20 overflow-hidden"
           >
             {/* Header */}
             <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100"
@@ -116,7 +116,7 @@ const NewsPopup = () => {
                 <select
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  className="w-full text-sm py-1.5 pl-3 pr-8 border border-gray-200 rounded-lg bg-white appearance-none focus:outline-none focus:ring-2 focus:ring-brown/30"
+                  className="w-full text-sm py-1.5 pl-3 pr-8 border border-gray-200 bg-white appearance-none focus:outline-none focus:ring-2 focus:ring-brown/30"
                 >
                   {ALL_CATEGORIES.map((c) => (
                     <option key={c.value} value={c.value}>{c.label}</option>
@@ -164,10 +164,8 @@ const NewsPopup = () => {
       {/* Bulle flottante */}
       <motion.button
         onClick={open ? handleClose : handleOpen}
-        whileHover={{ scale: 1.08 }}
-        whileTap={{ scale: 0.95 }}
         className="relative w-14 h-14 shadow-lg flex items-center justify-center text-ivory"
-        style={{ background: 'var(--color-accent)' }}
+        style={{ background: 'var(--color-ink)' }}
         aria-label="Voir les actualités"
       >
         <Megaphone size={22} />
@@ -176,9 +174,9 @@ const NewsPopup = () => {
           <motion.span
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
-            className="absolute -top-1 -right-1 w-4 h-4 bg-rose-500 rounded-full border-2 border-white"
+            className="absolute -top-1 -right-1 w-4 h-4 bg-accent rounded-full border-2 border-white"
           >
-            <span className="absolute inset-0 rounded-full bg-rose-500 animate-ping opacity-75" />
+            <span className="absolute inset-0 rounded-full bg-accent animate-ping opacity-75" />
           </motion.span>
         )}
       </motion.button>

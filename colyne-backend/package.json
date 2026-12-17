@@ -9,7 +9,8 @@
     "create-admin": "node utils/createAdmin.js",
     "test-db": "node utils/testConnection.js",
     "seed": "node utils/seedData.js",
-    "migrate": "node utils/migrateData.js"
+    "migrate": "node utils/migrateData.js",
+    "dev:local": "node utils/devLocal.js"
   },
   "keywords": [],
   "author": "",
@@ -31,6 +32,7 @@
     "sharp": "^0.34.5"
   },
   "devDependencies": {
+    "mongodb-memory-server-core": "^12.0.0",
     "nodemon": "^3.1.10"
   }
 }

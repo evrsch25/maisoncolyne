@@ -1,129 +1,81 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useData } from '../../context/DataContext';
-import { motion } from 'framer-motion';
-import { mediaStaticAPI, getImageUrl } from '../../utils/api';
+import { mediaStaticAPI } from '../../utils/api';
 import usePageTitle from '../../hooks/usePageTitle';
-import LazyImage from '../../components/LazyImage';
+import usePortfolio, { getAwarded } from '../../hooks/usePortfolio';
+import Photo from '../../components/Photo';
 
 const APropos = () => {
   usePageTitle('À propos');
   const { config } = useData();
-  const [media, setMedia] = useState({ hero: null, portrait: null, parcours: null, pourquoi: null });
+  const { photos } = usePortfolio();
+  const [media, setMedia] = useState([]);
 
   useEffect(() => {
-    const loadMedia = async () => {
-      try {
-        const response = await mediaStaticAPI.getAll({ page: 'a-propos', active: true });
-        if (response.success) {
-          const find = (location) =>
-            response.data
-              .filter((item) => item.location === location && item.active !== false)
-              .sort((a, b) => (a.order || 0) - (b.order || 0))[0] || null;
-          setMedia({
-            hero: find('photo-hero'),
-            portrait: find('photo-portrait'),
-            parcours: find('photo-parcours'),
-            pourquoi: find('photo-pourquoi'),
-          });
-        }
-      } catch (e) {
-        console.error(e);
-      }
-    };
-    loadMedia();
+    mediaStaticAPI
+      .getAll({ page: 'a-propos', active: true })
+      .then((res) => setMedia(res.data || []))
+      .catch(() => setMedia([]));
   }, []);
 
-  const heroUrl = media.hero ? getImageUrl(media.hero.image) : null;
-  const portraitUrl = media.portrait ? getImageUrl(media.portrait.image) : null;
-  const pourquoiUrl = media.pourquoi ? getImageUrl(media.pourquoi.image) : null;
-  const parcoursUrl = media.parcours ? getImageUrl(media.parcours.image) : null;
+  const mediaAt = (location) => media.find((m) => m.location === location)?.image;
+  const awarded = getAwarded(photos);
 
-  const introTitle = config?.about?.introTitle || 'Maison Colyne';
-  const introText =
-    config?.about?.introText ||
-    config?.about?.fullDescription ||
-    'Exigence. Lumière. Présence.';
+  const introTitle = config?.about?.introTitle || 'À propos';
+  const introText = config?.about?.introText || config?.about?.fullDescription || '';
 
   return (
-    <div className="animate-fade-in bg-ivory">
-      <section className="relative w-full aspect-[21/9] min-h-[45vh] overflow-hidden bg-ink">
-        {heroUrl ? (
-          <LazyImage src={heroUrl} alt="À propos" className="absolute inset-0 w-full h-full object-cover" />
-        ) : (
-          <div className="absolute inset-0 bg-ink" />
-        )}
-        <div className="absolute inset-0 bg-ink/35" />
-        <div className="absolute inset-0 flex items-center justify-center">
-          <h1 className="font-display text-4xl md:text-6xl text-ivory">À propos</h1>
+    <div className="animate-fade-in">
+      <section className="md:grid md:grid-cols-12">
+        <div className="md:col-span-6 h-[125vw] md:h-auto md:min-h-[calc(100vh-5rem)] relative bg-linen overflow-hidden">
+          <div className="absolute inset-0">
+            <Photo
+              src={mediaAt('photo-portrait')}
+              alt="Colyne, photographe"
+              sizes="(min-width: 768px) 50vw, 100vw"
+              priority
+              className="w-full h-full object-cover"
+            />
+          </div>
+        </div>
+        <div className="md:col-span-6 gutter py-12 md:py-16 flex flex-col justify-between gap-12">
+          <h1 className="font-display opsz-large text-[clamp(3.25rem,8vw,8rem)] leading-[0.92] tracking-[-0.035em]">{introTitle}</h1>
+          <p className="text-lg leading-relaxed whitespace-pre-line max-w-xl">{introText}</p>
         </div>
       </section>
 
-      {/* Intro admin */}
-      <section className="section-padding">
-        <div className="container-custom">
-          <div className={`grid gap-12 lg:gap-20 items-start ${portraitUrl ? 'lg:grid-cols-12' : ''}`}>
-            {portraitUrl && (
-              <div className="lg:col-span-5">
-                <div className="aspect-[3/4] overflow-hidden bg-linen">
-                  <LazyImage src={portraitUrl} alt="" className="w-full h-full object-cover" />
-                </div>
-              </div>
-            )}
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className={portraitUrl ? 'lg:col-span-7' : 'max-w-2xl'}
-            >
-              <h2 className="font-display text-3xl md:text-5xl text-ink mb-8">{introTitle}</h2>
-              <div className="text-muted leading-relaxed whitespace-pre-line text-[15px] md:text-base">
-                {introText}
-              </div>
-            </motion.div>
-          </div>
-        </div>
-      </section>
-
-      {pourquoiUrl && (
-        <section>
-          <div className="w-full aspect-[21/9] overflow-hidden bg-linen">
-            <LazyImage src={pourquoiUrl} alt="" className="w-full h-full object-cover" />
-          </div>
-          <div className="container-custom py-12 md:py-16 max-w-2xl">
-            <h2 className="font-display text-2xl md:text-3xl text-ink mb-4">Pourquoi la photographie</h2>
-            <p className="text-muted leading-relaxed text-[15px]">
-              Donner du sens au temps qui passe. Rendre visible l&apos;invisible.
-            </p>
-          </div>
+      {awarded.length > 0 && (
+        <section className="bg-ink text-ivory gutter py-20 md:py-32">
+          <h2 className="title mb-10 md:mb-14">Distinctions</h2>
+          <ul>
+            {awarded.map((photo) => (
+              <li key={photo._id} className="border-t border-ivory/25 py-4 flex items-center gap-5 md:gap-10">
+                <span className="w-20 md:w-28 shrink-0">
+                  <Photo src={photo.image} sizes="112px" className="w-full h-auto" />
+                </span>
+                <span className="md:flex-1 font-display text-xl md:text-4xl leading-tight">
+                  {photo.awardLevel || 'Photographie primée'}
+                  <span className="md:hidden caption block mt-1 opacity-70">
+                    {[photo.awardName, photo.awardDate].filter(Boolean).join(', ')}
+                  </span>
+                </span>
+                <span className="hidden md:block opacity-70">
+                  {[photo.awardName, photo.awardDate].filter(Boolean).join(', ')}
+                </span>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 
-      <section className="section-padding border-t border-ink/10">
-        <div className="container-custom grid lg:grid-cols-12 gap-12 items-center">
-          <div className="lg:col-span-6">
-            <h2 className="font-display text-2xl md:text-3xl text-ink mb-4">Façon de travailler</h2>
-            <p className="text-muted leading-relaxed text-[15px] whitespace-pre-line">
-              {config?.about?.philosophy ||
-                'Peu de pose. Beaucoup d\'écoute. Des images qui vous ressemblent.'}
-            </p>
-          </div>
-          {parcoursUrl && (
-            <div className="lg:col-span-6 aspect-[4/5] overflow-hidden bg-linen">
-              <LazyImage src={parcoursUrl} alt="" className="w-full h-full object-cover" />
-            </div>
-          )}
-        </div>
-      </section>
+      <Photo src={mediaAt('photo-hero')} className="w-full h-[60vw] max-h-[90vh] object-cover" />
 
-      <section className="py-28 md:py-36 bg-ink text-center">
-        <p className="font-display text-3xl md:text-4xl text-ivory mb-10">Travailler ensemble</p>
-        <Link
-          to="/contact"
-          className="text-[11px] uppercase tracking-editorial text-ivory/80 border-b border-ivory/40 pb-0.5 hover:text-ivory hover:border-ivory transition-colors"
-        >
-          Écrire
-        </Link>
+      <section className="gutter py-24 md:py-40 text-center">
+        <p className="title max-w-[22ch] mx-auto text-balance whitespace-pre-line">
+          {config?.about?.philosophy || "Peu de pose. Beaucoup d'écoute. Des images qui vous ressemblent."}
+        </p>
+        <Link to="/contact" className="btn-primary mt-12">Réserver une séance</Link>
       </section>
     </div>
   );

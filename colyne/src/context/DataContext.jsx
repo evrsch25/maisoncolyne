@@ -32,8 +32,8 @@ export const useData = () => {
 
 export const DataProvider = ({ children }) => {
   const [config, setConfig] = useState(configData);
-  const [prestations, setPrestations] = useState(sortPrestationsByDate(prestationsData));
-  const [blog, setBlog] = useState(sortBlogPosts(blogData));
+  const [prestations, setPrestations] = useState([]);
+  const [blog, setBlog] = useState([]);
   const [testimonials, setTestimonials] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -50,6 +50,7 @@ export const DataProvider = ({ children }) => {
           }
         } catch (err) {
           console.log('Utilisation des prestations JSON (API non disponible)');
+          setPrestations(sortPrestationsByDate(prestationsData));
         }
 
         // Charger le blog
@@ -60,6 +61,7 @@ export const DataProvider = ({ children }) => {
           }
         } catch (err) {
           console.log('Utilisation du blog JSON (API non disponible)');
+          setBlog(sortBlogPosts(blogData));
         }
 
         // Charger la config

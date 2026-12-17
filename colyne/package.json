@@ -10,6 +10,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource-variable/bodoni-moda": "^5.3.1",
+    "@fontsource-variable/jost": "^5.3.1",
     "axios": "^1.13.1",
     "framer-motion": "^12.23.24",
     "lucide-react": "^0.548.0",

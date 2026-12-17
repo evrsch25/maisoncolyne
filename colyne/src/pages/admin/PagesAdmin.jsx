@@ -18,24 +18,24 @@ const PagesAdmin = () => {
       fullDescription: '',
       philosophy: '',
       introTitle: 'Mon portrait',
-      introText: '',
       ...(cfg?.about || {}),
+      introText: cfg?.about?.introText || cfg?.about?.fullDescription || '',
     },
     hero: {
+      ...(cfg?.hero || {}),
       slides: Array.isArray(cfg?.hero?.slides) && cfg.hero.slides.length
         ? cfg.hero.slides
         : [{ title: '', subtitle: '', order: 0 }],
-      ...(cfg?.hero || {}),
     },
     home: {
+      ...(cfg?.home || {}),
       duoBlocks:
         Array.isArray(cfg?.home?.duoBlocks) && cfg.home.duoBlocks.length >= 2
           ? cfg.home.duoBlocks.slice(0, 2)
           : [
-              { title: 'Un moment pour vous', text: '', image: '', order: 0 },
-              { title: 'Votre séance, simplement', text: '', image: '', order: 1 },
+              { title: '', text: '', image: '', order: 0 },
+              { title: '', text: '', image: '', order: 1 },
             ],
-      ...(cfg?.home || {}),
     },
     awards: Array.isArray(cfg?.awards) ? cfg.awards : [],
     theme: { ...THEME_DEFAULTS, ...(cfg?.theme || {}) },
@@ -108,11 +108,11 @@ const PagesAdmin = () => {
           </div>
           <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
             {[
-              ['ivory', 'Blanc'],
-              ['linen', 'Gris clair'],
+              ['ivory', 'Fond'],
+              ['linen', 'Fond secondaire'],
               ['ink', 'Noir'],
-              ['muted', 'Gris texte'],
-              ['accent', 'Accent (bronze)'],
+              ['muted', 'Texte secondaire'],
+              ['accent', 'Accent'],
             ].map(([key, label]) => (
               <div key={key}>
                 <label className="block text-sm font-medium text-gray-700 mb-2">{label}</label>
@@ -160,7 +160,7 @@ const PagesAdmin = () => {
           </div>
           <p className="text-sm text-gray-500 mb-4">
             Remplace l&apos;ancienne section bienvenue / pourquoi. Vous pouvez aussi laisser les images
-            vides et utiliser les médias statiques « bienvenue » et « pourquoi-choisir ».
+            vides pour utiliser celles de « Médias », et les textes vides pour garder ceux par défaut.
           </p>
           {(formData.home?.duoBlocks || []).map((block, index) => (
             <div key={index} className="border border-gray-200 rounded-lg p-4 space-y-3">
@@ -206,7 +206,7 @@ const PagesAdmin = () => {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Award size={20} className="text-brown" />
-              <h2 className="text-xl font-display font-semibold">Récompenses</h2>
+              <h2 className="text-xl font-display font-semibold">Autres récompenses (sans photo)</h2>
             </div>
             <button
               type="button"
@@ -222,7 +222,7 @@ const PagesAdmin = () => {
             </button>
           </div>
           {(formData.awards || []).length === 0 && (
-            <p className="text-sm text-gray-400 italic">Aucune récompense pour le moment.</p>
+            <p className="text-sm text-gray-400 italic">Les photos primées se gèrent dans Portfolio. Ajoutez ici un titre ou un prix qui n'est pas lié à une photo.</p>
           )}
           {(formData.awards || []).map((award, index) => (
             <div key={index} className="border border-gray-200 rounded-lg p-4 space-y-3">
@@ -320,65 +320,20 @@ const PagesAdmin = () => {
 
         {/* Hero slides */}
         <div className="bg-white rounded-lg shadow-md p-6 space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xl font-display font-semibold">Textes du carousel</h2>
-            <button
-              type="button"
-              className="btn-secondary text-sm flex items-center gap-2"
-              onClick={() =>
-                setFormData((p) => ({
-                  ...p,
-                  hero: {
-                    ...p.hero,
-                    slides: [...(p.hero?.slides || []), { title: '', subtitle: '', order: (p.hero?.slides || []).length }],
-                  },
-                }))
-              }
-            >
-              <Plus size={16} /> Slide
-            </button>
-          </div>
-          {(formData.hero?.slides || []).map((slide, index) => (
-            <div key={index} className="border border-gray-200 rounded-lg p-4 space-y-3">
-              <div className="flex justify-between">
-                <span className="text-sm font-medium">Slide {index + 1}</span>
-                {(formData.hero?.slides?.length || 0) > 1 && (
-                  <button
-                    type="button"
-                    className="text-red-500"
-                    onClick={() =>
-                      setFormData((p) => ({
-                        ...p,
-                        hero: { ...p.hero, slides: p.hero.slides.filter((_, i) => i !== index) },
-                      }))
-                    }
-                  >
-                    <Trash2 size={16} />
-                  </button>
-                )}
-              </div>
-              <input
-                className="input-field"
-                placeholder="Titre"
-                value={slide.title || ''}
-                onChange={(e) => {
-                  const slides = [...formData.hero.slides];
-                  slides[index] = { ...slides[index], title: e.target.value };
-                  setFormData((p) => ({ ...p, hero: { ...p.hero, slides } }));
-                }}
-              />
-              <input
-                className="input-field"
-                placeholder="Sous-titre"
-                value={slide.subtitle || ''}
-                onChange={(e) => {
-                  const slides = [...formData.hero.slides];
-                  slides[index] = { ...slides[index], subtitle: e.target.value };
-                  setFormData((p) => ({ ...p, hero: { ...p.hero, slides } }));
-                }}
-              />
-            </div>
-          ))}
+          <h2 className="text-xl font-display font-semibold">Accueil — accroche de couverture</h2>
+          <p className="text-sm text-gray-500">
+            La phrase en bas de la couverture. Courte, elle a plus d&apos;impact. La photo se change dans « Médias ».
+          </p>
+          <input
+            className="input-field"
+            aria-label="Accroche de couverture"
+            value={formData.hero?.slides?.[0]?.title || ''}
+            onChange={(e) => {
+              const slides = [...(formData.hero?.slides || [])];
+              slides[0] = { ...slides[0], title: e.target.value };
+              setFormData((p) => ({ ...p, hero: { ...p.hero, slides } }));
+            }}
+          />
         </div>
 
         {/* Contact */}

@@ -1,164 +1,167 @@
-@import url('https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;0,6..72,800;1,6..72,400;1,6..72,600&family=Source+Sans+3:wght@300;400;500;600;700&display=swap');
+@import '@fontsource-variable/bodoni-moda/opsz.css';
+@import '@fontsource-variable/bodoni-moda/opsz-italic.css';
+@import '@fontsource-variable/jost/index.css';
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/*
+  Palette de départ. Les valeurs réelles viennent de l'admin (Pages > Apparence)
+  et sont posées par ThemeProvider.
+*/
 :root {
-  --color-ivory: #FFFFFF;
-  --color-linen: #F5F5F5;
-  --color-ink: #0A0A0A;
-  --color-muted: #6B6B6B;
-  /* Bronze champagne — luxe photo avec blanc / noir */
-  --color-accent: #A68A5B;
-  --rgb-ivory: 255 255 255;
-  --rgb-linen: 245 245 245;
-  --rgb-ink: 10 10 10;
-  --rgb-muted: 107 107 107;
-  --rgb-accent: 166 138 91;
+  --color-ivory: #F7F3EA;
+  --color-linen: #E8E0D2;
+  --color-ink: #11100E;
+  --color-muted: #6A6259;
+  --color-accent: #6B1724;
+  --rgb-ivory: 247 243 234;
+  --rgb-linen: 232 224 210;
+  --rgb-ink: 17 16 14;
+  --rgb-muted: 106 98 89;
+  --rgb-accent: 107 23 36;
 }
 
 @layer base {
   body {
     @apply font-sans antialiased;
+    /* Taille optique de la Bodoni : plus elle est haute, plus les déliés sont fins. */
+    font-variation-settings: 'opsz' 20;
     color: var(--color-ink);
     background-color: var(--color-ivory);
   }
 
   h1, h2, h3, h4, h5, h6 {
-    @apply font-display font-medium tracking-tight;
+    @apply font-display font-normal;
+    text-wrap: balance;
   }
 
   ::selection {
-    background: var(--color-accent);
+    background: var(--color-ink);
     color: var(--color-ivory);
+  }
+
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
   }
 }
 
-.font-masthead {
-  font-family: 'Newsreader', 'Times New Roman', Georgia, serif;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 0.95;
-}
-
 @layer components {
+  /* Le nom de la maison, partout où il fait office de titre de magazine */
+  .masthead {
+    @apply font-display uppercase;
+    font-variation-settings: 'opsz' 56;
+    font-weight: 500;
+    line-height: 0.82;
+    letter-spacing: -0.035em;
+  }
+
+  /* Titre d'ouverture de page */
+  .headline {
+    @apply font-display;
+    font-variation-settings: 'opsz' 56;
+    font-size: clamp(3.25rem, 11vw, 11rem);
+    line-height: 0.92;
+    letter-spacing: -0.035em;
+  }
+
+  /* Titre de rubrique */
+  .title {
+    @apply font-display;
+    font-variation-settings: 'opsz' 34;
+    font-size: clamp(2.25rem, 5vw, 4.75rem);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .caption {
+    @apply font-sans text-sm leading-snug;
+  }
+
   .btn-primary {
-    @apply inline-flex items-center justify-center px-8 py-3 text-sm uppercase tracking-editorial font-medium transition-colors duration-300;
+    @apply inline-flex items-center justify-center px-8 py-4 font-sans text-[15px] transition-colors duration-300;
     background-color: var(--color-ink);
     color: var(--color-ivory);
   }
   .btn-primary:hover {
-    opacity: 0.85;
+    background-color: var(--color-accent);
   }
 
-  .btn-secondary {
-    @apply inline-flex items-center justify-center px-8 py-3 text-sm uppercase tracking-editorial font-medium transition-colors duration-300 bg-transparent;
-    color: var(--color-ink);
-    border: 1px solid var(--color-ink);
-  }
-  .btn-secondary:hover {
-    background-color: var(--color-ink);
-    color: var(--color-ivory);
-  }
-
+  .btn-secondary,
   .btn-outline {
-    @apply inline-flex items-center justify-center px-8 py-3 text-sm uppercase tracking-editorial font-medium transition-colors duration-300 bg-transparent;
+    @apply inline-flex items-center justify-center px-8 py-4 font-sans text-[15px] transition-colors duration-300 bg-transparent;
     color: var(--color-ink);
     border: 1px solid var(--color-ink);
   }
+  .btn-secondary:hover,
   .btn-outline:hover {
     background-color: var(--color-ink);
     color: var(--color-ivory);
   }
 
-  .link-editorial {
-    @apply text-sm uppercase tracking-editorial font-medium transition-colors pb-0.5;
-    color: var(--color-accent);
-    border-bottom: 1px solid var(--color-accent);
+  .link {
+    @apply font-sans text-[15px] transition-opacity;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.4em;
   }
-  .link-editorial:hover {
-    color: var(--color-ink);
-    border-bottom-color: var(--color-ink);
+  .link:hover {
+    opacity: 0.6;
   }
 
-  .section-padding {
-    @apply py-20 md:py-28 lg:py-32;
+  .gutter {
+    @apply px-5 sm:px-8 lg:px-12;
   }
 
   .container-custom {
     @apply max-w-7xl mx-auto px-5 sm:px-8 lg:px-12;
   }
 
-  .container-narrow {
-    @apply max-w-3xl mx-auto px-5 sm:px-8;
-  }
-
-  .eyebrow {
-    @apply text-xs uppercase tracking-editorial font-medium;
-    color: var(--color-accent);
-  }
-
-  .card-service {
-    @apply bg-transparent overflow-hidden;
-  }
-
-  .input-field {
-    @apply w-full px-0 py-3 bg-transparent border-0 transition-colors;
-    color: var(--color-ink);
-    border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 25%, transparent);
-  }
-  .input-field:focus {
-    outline: none;
-    border-bottom-color: var(--color-ink);
-  }
-  .input-field::placeholder {
-    color: color-mix(in srgb, var(--color-muted) 60%, transparent);
-  }
-
+  .input-field,
   .textarea-field {
-    @apply w-full px-0 py-3 bg-transparent border-0 resize-none transition-colors;
+    @apply w-full px-0 py-3 bg-transparent border-0 rounded-none transition-colors text-base;
     color: var(--color-ink);
-    border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 25%, transparent);
+    border-bottom: 1px solid rgb(var(--rgb-ink) / 0.45);
   }
+  .textarea-field {
+    @apply resize-none;
+  }
+  .input-field:focus,
   .textarea-field:focus {
     outline: none;
     border-bottom-color: var(--color-ink);
+    box-shadow: 0 1px 0 0 var(--color-ink);
   }
-
-  .img-high-quality {
-    backface-visibility: hidden;
-    transform: translateZ(0);
+  .input-field::placeholder,
+  .textarea-field::placeholder {
+    color: var(--color-muted);
   }
 }
 
 @layer utilities {
+  .opsz-small {
+    font-variation-settings: 'opsz' 13;
+  }
+
+  .opsz-large {
+    font-variation-settings: 'opsz' 48;
+  }
+
   .animate-fade-in {
     animation: fadeIn 0.6s ease-out;
-  }
-
-  .animate-slide-up {
-    animation: slideUp 0.6s ease-out;
-  }
-
-  .img-skeleton {
-    background: linear-gradient(90deg, var(--color-linen) 25%, var(--color-ivory) 50%, var(--color-linen) 75%);
-    background-size: 200% 100%;
-    animation: shimmer 1.5s infinite linear;
-  }
-
-  @keyframes shimmer {
-    0%   { background-position: 200% 0; }
-    100% { background-position: -200% 0; }
   }
 
   @keyframes fadeIn {
     from { opacity: 0; }
     to   { opacity: 1; }
   }
+}
 
-  @keyframes slideUp {
-    from { transform: translateY(24px); opacity: 0; }
-    to   { transform: translateY(0); opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }

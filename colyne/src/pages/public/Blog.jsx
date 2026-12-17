@@ -1,107 +1,61 @@
-import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useData } from '../../context/DataContext';
-import { motion } from 'framer-motion';
-import BlogCard from '../../components/BlogCard';
-import { Search } from 'lucide-react';
 import usePageTitle from '../../hooks/usePageTitle';
+import Photo from '../../components/Photo';
 
+const formatDate = (value) => {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? ''
+    : date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+};
+
+const imageOf = (post) => post.mainImage || post.featured_image;
+
+/** Une de journal : un article d'ouverture, les autres en colonnes séparées par des filets. */
 const Blog = () => {
-  usePageTitle('Blog');
-  const { blog } = useData();
-  const [searchTerm, setSearchTerm] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('all');
-
-  // Extraire les catégories uniques
-  const categories = ['all', ...new Set(blog.map(post => post.category))];
-
-  // Filtrer les articles
-  const filteredBlog = blog.filter(post => {
-    const matchesSearch = post.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         post.excerpt.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesCategory = selectedCategory === 'all' || post.category === selectedCategory;
-    return matchesSearch && matchesCategory;
-  });
+  usePageTitle('Journal');
+  const { blog, loading } = useData();
+  const [lead, ...others] = blog;
 
   return (
     <div className="animate-fade-in">
-      {/* Hero */}
-      <section className="section-padding bg-ivory">
-        <div className="container-custom">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="max-w-3xl mx-auto text-center"
-          >
-            <p className="eyebrow mb-4">Journal</p>
-            <h1 className="font-display text-4xl md:text-6xl text-ink mb-6">
-              Le Blog
-            </h1>
-            <p className="text-muted leading-relaxed mb-8">
-              Conseils, inspirations et coulisses.
-            </p>
+      <h1 className="headline text-center gutter pt-10 md:pt-14 pb-6 md:pb-8">Journal</h1>
 
-            {/* Search Bar */}
-            <div className="relative max-w-xl mx-auto">
-              <Search size={20} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
-              <input
-                type="text"
-                placeholder="Rechercher un article..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-12 pr-4 py-3 rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-brown focus:border-transparent"
-              />
+      <div className="gutter pb-24 md:pb-36">
+        {!lead && !loading && <p className="border-t border-ink py-16 text-center text-muted">Aucun article pour le moment.</p>}
+
+        {lead && (
+          <Link to={`/blog/${lead.slug}`} className="group grid md:grid-cols-12 gap-6 md:gap-8 border-t-[3px] border-ink pt-6 md:pt-8 pb-10 md:pb-14">
+            <div className="md:col-span-7 md:order-2 bg-linen aspect-[3/2] overflow-hidden">
+              <Photo src={imageOf(lead)} sizes="(min-width: 768px) 58vw, 100vw" priority className="w-full h-full object-cover" />
             </div>
-          </motion.div>
-        </div>
-      </section>
+            <div className="md:col-span-5">
+              <h2 className="text-4xl lg:text-6xl leading-[1.02] tracking-tight group-hover:italic">{lead.title}</h2>
+              <p className="mt-5 text-lg leading-relaxed">{lead.excerpt}</p>
+              <p className="mt-4 caption text-muted">{formatDate(lead.date || lead.createdAt)}</p>
+            </div>
+          </Link>
+        )}
 
-      {/* Categories */}
-      {/*<section className="py-8 bg-white sticky top-20 z-40 border-b border-gray-200">
-        <div className="container-custom">
-          <div className="flex flex-wrap justify-center gap-4">
-            {categories.map((category) => (
-              <button
-                key={category}
-                onClick={() => setSelectedCategory(category)}
-                className={`px-6 py-2 rounded-full font-medium transition-all duration-300 ${
-                  selectedCategory === category
-                    ? 'bg-brown text-white shadow-lg'
-                    : 'bg-gray-100 text-gray-700 hover:bg-beige hover:text-brown'
-                }`}
-              >
-                {category === 'all' ? 'Tous' : category}
-              </button>
-            ))}
-          </div>
-        </div>
-      </section>*/}
-
-      {/* Articles Grid */}
-      <section className="section-padding bg-white">
-        <div className="container-custom">
-          {filteredBlog.length === 0 ? (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="text-center py-16"
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-12 border-t border-ink pt-6 md:pt-8">
+          {others.map((post) => (
+            <Link
+              key={post.slug}
+              to={`/blog/${post.slug}`}
+              className="group"
             >
-              <p className="text-xl text-gray-600">
-                Aucun article trouvé. Essayez avec d'autres mots-clés.
-              </p>
-            </motion.div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {filteredBlog.map((post) => (
-                <BlogCard key={post._id || post.id} post={post} />
-              ))}
-            </div>
-          )}
+              <div className="bg-linen aspect-[4/5] overflow-hidden mb-4">
+                <Photo src={imageOf(post)} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" className="w-full h-full object-cover" />
+              </div>
+              <h2 className="text-2xl leading-tight group-hover:italic">{post.title}</h2>
+              <p className="mt-3 leading-relaxed text-muted line-clamp-4">{post.excerpt}</p>
+            </Link>
+          ))}
         </div>
-      </section>
+      </div>
     </div>
   );
 };
 
 export default Blog;
-

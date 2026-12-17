@@ -6,7 +6,6 @@ const MediaStaticAdmin = () => {
   const [activeTab, setActiveTab] = useState('accueil');
   const [mediaByPage, setMediaByPage] = useState({
     accueil: [],
-    prestations: [],
     'a-propos': []
   });
   const [loading, setLoading] = useState(false);
@@ -15,19 +14,14 @@ const MediaStaticAdmin = () => {
   // Configuration des emplacements par page
   const pageConfig = {
     accueil: [
-      { location: 'logo', label: 'Logo du site (header)', multiple: false },
-      { location: 'carousel', label: 'Carousel', multiple: true, min: 3, max: 10 },
-      { location: 'bienvenue', label: 'Photo Bienvenue', multiple: false },
-      { location: 'pourquoi-choisir', label: 'Photo "Pourquoi me choisir"', multiple: false }
-    ],
-    prestations: [
-      { location: 'carousel', label: 'Carousel Prestations', multiple: true, min: 1, max: 20 }
+      { location: 'couverture', label: 'Couverture, ordinateur (photo horizontale)', multiple: false },
+      { location: 'couverture-mobile', label: 'Couverture, téléphone (photo verticale)', multiple: false },
+      { location: 'bienvenue', label: 'Duo, photo de gauche', multiple: false },
+      { location: 'pourquoi-choisir', label: 'Duo, photo de droite', multiple: false }
     ],
     'a-propos': [
-      { location: 'photo-hero', label: 'À propos de moi (bannière)', multiple: false },
-      { location: 'photo-portrait', label: 'Mon portrait', multiple: false },
-      { location: 'photo-parcours', label: 'Mon parcours', multiple: false },
-      { location: 'photo-pourquoi', label: 'Pourquoi la photographie ?', multiple: false }
+      { location: 'photo-hero', label: 'Grande photo de bas de page', multiple: false },
+      { location: 'photo-portrait', label: 'Mon portrait', multiple: false }
     ]
   };
 
@@ -43,7 +37,6 @@ const MediaStaticAdmin = () => {
         // Organiser les médias par page
         const organized = {
           accueil: response.data.filter(m => m.page === 'accueil'),
-          prestations: response.data.filter(m => m.page === 'prestations'),
           'a-propos': response.data.filter(m => m.page === 'a-propos')
         };
         setMediaByPage(organized);
@@ -88,6 +81,12 @@ const MediaStaticAdmin = () => {
         };
         console.log('Envoi des données:', mediaData);
         await mediaStaticAPI.create(mediaData);
+      }
+
+      // Emplacement unique : la nouvelle image remplace vraiment l'ancienne
+      if (!isMultiple && uploadedPaths.length > 0) {
+        const previous = mediaByPage[page].filter((m) => m.location === location);
+        for (const media of previous) await mediaStaticAPI.delete(media._id);
       }
 
       await loadAllMedia();
@@ -208,7 +207,6 @@ const MediaStaticAdmin = () => {
 
   const tabs = [
     { id: 'accueil', label: 'Accueil' },
-    { id: 'prestations', label: 'Prestations' },
     { id: 'a-propos', label: 'À propos' }
   ];
 

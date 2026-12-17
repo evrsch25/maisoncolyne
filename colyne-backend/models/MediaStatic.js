@@ -10,7 +10,7 @@ const mediaStaticSchema = new mongoose.Schema({
   location: {
     type: String,
     required: [true, 'L\'emplacement est requis'],
-    enum: ['carousel', 'bienvenue', 'pourquoi-choisir', 'photo-hero', 'photo-portrait', 'photo-pourquoi', 'photo-parcours', 'logo'],
+    enum: ['couverture', 'couverture-mobile', 'carousel', 'bienvenue', 'pourquoi-choisir', 'photo-hero', 'photo-portrait', 'photo-pourquoi', 'photo-parcours', 'logo'],
     trim: true
   },
   image: {

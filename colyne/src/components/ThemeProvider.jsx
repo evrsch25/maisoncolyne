@@ -2,11 +2,11 @@ import { useEffect } from 'react';
 import { useData } from '../context/DataContext';
 
 const DEFAULTS = {
-  ivory: '#FFFFFF',
-  linen: '#F5F5F5',
-  ink: '#0A0A0A',
-  muted: '#6B6B6B',
-  accent: '#A68A5B',
+  ivory: '#F7F3EA',
+  linen: '#E8E0D2',
+  ink: '#11100E',
+  muted: '#6A6259',
+  accent: '#6B1724',
 };
 
 const hexToRgb = (hex) => {
@@ -20,7 +20,6 @@ const hexToRgb = (hex) => {
 const applyTheme = (theme) => {
   const root = document.documentElement;
   Object.entries(theme).forEach(([key, hex]) => {
-    if (key === 'bordeaux') return;
     const rgb = hexToRgb(hex);
     if (!rgb) return;
     root.style.setProperty(`--color-${key}`, hex);
@@ -32,11 +31,7 @@ const ThemeProvider = ({ children }) => {
   const { config } = useData();
 
   useEffect(() => {
-    const incoming = { ...(config?.theme || {}) };
-    delete incoming.bordeaux;
-    // Toujours garantir l'accent bronze si absent en BDD
-    if (!incoming.accent) incoming.accent = DEFAULTS.accent;
-    applyTheme({ ...DEFAULTS, ...incoming });
+    applyTheme({ ...DEFAULTS, ...(config?.theme || {}) });
   }, [config?.theme]);
 
   return children;
