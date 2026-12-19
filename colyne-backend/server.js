@@ -28,7 +28,11 @@ const corsWhitelist = [
   process.env.ADMIN_URL,
   'https://maisoncolyne.fr',
   'https://www.maisoncolyne.fr',
-  'https://api.maisoncolyne.fr'
+  'https://api.maisoncolyne.fr',
+  // Domaines Vercel (déploiement, branche, production)
+  ...[process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL, process.env.VERCEL_PROJECT_PRODUCTION_URL]
+    .filter(Boolean)
+    .map((host) => `https://${host}`)
 ].filter(Boolean);
 
 app.use(cors({
@@ -63,6 +67,13 @@ if (process.env.NODE_ENV === 'production') {
   console.log('🛡️  Rate limiting activé (100 req/10min)');
 } else {
   console.log('⚠️  Rate limiting désactivé en mode développement');
+}
+
+// Sur Vercel, le disque est en lecture seule et uploads/ n'est pas dans Git :
+// les images sont servies par un autre serveur (le site en ligne par défaut).
+if (process.env.VERCEL) {
+  const imagesOrigin = process.env.UPLOADS_FALLBACK_URL || 'https://maisoncolyne.fr';
+  app.use('/uploads', (req, res) => res.redirect(302, `${imagesOrigin}${req.originalUrl}`));
 }
 
 // Servir les fichiers uploadés avec headers CORS
@@ -108,19 +119,21 @@ app.get('/', (req, res) => {
 // Gestionnaire d'erreurs (doit être après les routes)
 app.use(errorHandler);
 
-// Démarrer le serveur
-const PORT = process.env.PORT || 5000;
-const server = app.listen(PORT, () => {
-  console.log(`🚀 Serveur démarré sur le port ${PORT} en mode ${process.env.NODE_ENV}`);
-  console.log(`📍 URL: http://localhost:${PORT}`);
-  console.log(`🌐 Frontend URL: ${process.env.CLIENT_URL}`);
-});
+// Démarrer le serveur (sur Vercel, la plateforme appelle directement l'app exportée)
+if (!process.env.VERCEL) {
+  const PORT = process.env.PORT || 5000;
+  const server = app.listen(PORT, () => {
+    console.log(`🚀 Serveur démarré sur le port ${PORT} en mode ${process.env.NODE_ENV}`);
+    console.log(`📍 URL: http://localhost:${PORT}`);
+    console.log(`🌐 Frontend URL: ${process.env.CLIENT_URL}`);
+  });
 
-// Gérer les rejets de promesses non gérées
-process.on('unhandledRejection', (err, promise) => {
-  console.log(`❌ Erreur: ${err.message}`);
-  server.close(() => process.exit(1));
-});
+  // Gérer les rejets de promesses non gérées
+  process.on('unhandledRejection', (err, promise) => {
+    console.log(`❌ Erreur: ${err.message}`);
+    server.close(() => process.exit(1));
+  });
+}
 
 module.exports = app;
 

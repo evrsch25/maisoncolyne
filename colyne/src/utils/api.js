@@ -1,6 +1,9 @@
 import axios from 'axios';
 
-export const API_BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:5000';
+// En dev : l'API locale. En build sans VITE_API_URL (ex. Vercel) : même domaine que le site,
+// /api et /uploads étant routés vers le backend.
+export const API_BASE_URL =
+  import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? 'http://localhost:5000' : '');
 
 const api = axios.create({
   baseURL: `${API_BASE_URL}/api`,
