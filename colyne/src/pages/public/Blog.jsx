@@ -14,7 +14,9 @@ const imageOf = (post) => post.mainImage || post.featured_image;
 
 /** Une de journal : un article d'ouverture, les autres en colonnes séparées par des filets. */
 const Blog = () => {
-  usePageTitle('Journal');
+  usePageTitle('Journal', {
+    description: 'Le journal de Maison Colyne : conseils pour préparer sa séance photo, coulisses et actualités.'
+  });
   const { blog, loading } = useData();
   const [lead, ...others] = blog;
 

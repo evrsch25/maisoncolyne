@@ -3,6 +3,7 @@ const dotenv = require('dotenv');
 const cors = require('cors');
 const helmet = require('helmet');
 const morgan = require('morgan');
+const compression = require('compression');
 const rateLimit = require('express-rate-limit');
 const path = require('path');
 const connectDB = require('./config/database');
@@ -48,9 +49,23 @@ app.use(cors({
 // Trust proxy (nécessaire pour rate limiting derrière Nginx)
 app.set('trust proxy', 1);
 
+// Réponses JSON / XML compressées (les images, déjà compressées, sont laissées telles quelles)
+app.use(compression());
+
 // Body parser
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+// Après chaque upload d'images (toutes routes confondues), prépare leurs tailles courantes
+app.use((req, res, next) => {
+  res.on('finish', () => {
+    const files = req.files ? Object.values(req.files).flat() : req.file ? [req.file] : [];
+    if (res.statusCode < 400 && files.length) {
+      require('./middleware/resizeImage').warmImages(files.map((f) => f.filename));
+    }
+  });
+  next();
+});
 
 // Logger (en développement uniquement)
 if (process.env.NODE_ENV === 'development') {
@@ -81,7 +96,14 @@ app.use('/uploads', (req, res, next) => {
   res.header('Cross-Origin-Resource-Policy', 'cross-origin');
   res.header('Access-Control-Allow-Origin', '*');
   next();
-}, require('./middleware/resizeImage'), express.static(path.join(__dirname, 'uploads')));
+}, require('./middleware/resizeImage'), express.static(path.join(__dirname, 'uploads'), {
+  // Chaque upload reçoit un nom unique (horodaté) : le navigateur peut garder l'image un an.
+  maxAge: '365d',
+  immutable: true
+}));
+
+// Plan du site pour les moteurs de recherche
+app.use(require('./routes/sitemap'));
 
 // Routes
 app.use('/api/auth', require('./routes/auth'));
@@ -126,6 +148,9 @@ if (!process.env.VERCEL) {
     console.log(`🚀 Serveur démarré sur le port ${PORT} en mode ${process.env.NODE_ENV}`);
     console.log(`📍 URL: http://localhost:${PORT}`);
     console.log(`🌐 Frontend URL: ${process.env.CLIENT_URL}`);
+    // En arrière-plan : prépare les tailles courantes des photos déjà en ligne,
+    // pour que le premier visiteur n'attende pas leur génération.
+    require('./middleware/resizeImage').warmImages();
   });
 
   // Gérer les rejets de promesses non gérées

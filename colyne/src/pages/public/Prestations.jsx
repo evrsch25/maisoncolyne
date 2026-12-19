@@ -8,7 +8,9 @@ import Photo from '../../components/Photo';
 const SPANS = ['md:col-span-7', 'md:col-span-5', 'md:col-span-5', 'md:col-span-7'];
 
 const Prestations = () => {
-  usePageTitle('Séances');
+  usePageTitle('Séances', {
+    description: 'Les séances photo Maison Colyne en Dordogne : grossesse, naissance, bébé et enfant, famille, portrait féminin. Déroulé, tarifs et réservation.'
+  });
   const { prestations } = useData();
 
   return (

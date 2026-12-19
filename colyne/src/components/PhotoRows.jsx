@@ -52,7 +52,7 @@ const PhotoRows = ({ photos, target = 3, mobileTarget = 1.4, onOpen, caption, cl
           <div key={row[0]._id} className={`flex ${className}`}>
             {row.map((photo) => {
               const image = (
-                <span className="block w-full" style={{ aspectRatio: ratioOf(photo) }}>
+                <span className="block w-full bg-linen" style={{ aspectRatio: ratioOf(photo) }}>
                   <Photo
                     src={photo.image}
                     alt={photo.title || ''}

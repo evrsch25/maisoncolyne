@@ -26,7 +26,9 @@ const editorialOrder = (photos) => {
 };
 
 const Portfolio = () => {
-  usePageTitle('Portfolio');
+  usePageTitle('Portfolio', {
+    description: 'Portfolio de Maison Colyne : portraits féminins, grossesse, nouveau-nés, bébés et familles, dont plusieurs photographies primées.'
+  });
   const { photos, loading, error } = usePortfolio();
   const [filter, setFilter] = useState('all');
   const [opened, setOpened] = useState(null);

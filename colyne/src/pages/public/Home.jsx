@@ -16,11 +16,9 @@ const DEFAULT_CHAPTERS = [
 
 const Cover = ({ image, mobileImage, line, awardCount }) => (
   <section className="relative h-[100svh] min-h-[36rem] overflow-hidden bg-ink text-ivory">
-    <div className="absolute inset-0 hidden md:block">
-      <Photo src={image} priority className="w-full h-full object-cover" />
-    </div>
-    <div className="absolute inset-0 md:hidden">
-      <Photo src={mobileImage || image} priority className="w-full h-full object-cover" />
+    {/* Une seule image téléchargée : la version mobile ou la version large selon l'écran. */}
+    <div className="absolute inset-0">
+      <Photo src={image} mobileSrc={mobileImage} priority className="w-full h-full object-cover" />
     </div>
     <div className="absolute inset-0 bg-gradient-to-b from-ink/45 via-transparent to-ink/65" />
 
@@ -133,7 +131,6 @@ const Sommaire = ({ prestations }) => {
 };
 
 const Home = () => {
-  usePageTitle('Accueil');
   const { prestations, config, loading: dataLoading } = useData();
   const { photos, loading } = usePortfolio();
   const [media, setMedia] = useState(null);
@@ -154,6 +151,8 @@ const Home = () => {
     mediaAt('couverture') || portraits.find((p) => p.ratio > 1.2)?.image || mediaAt('carousel');
   const mobileCover =
     mediaAt('couverture-mobile') || portraits.find((p) => p.ratio < 1)?.image;
+
+  usePageTitle(null, { image: cover });
 
   const awarded = getAwarded(photos);
   const otherAwards = [...(config?.awards || [])].sort((a, b) => (a.order || 0) - (b.order || 0));

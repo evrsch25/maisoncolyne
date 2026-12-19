@@ -4,6 +4,9 @@
   "installCommand": "cd colyne && npm ci --include=dev",
   "buildCommand": "cd colyne && npm run build",
   "outputDirectory": "colyne/dist",
+  "headers": [
+    { "source": "/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] }
+  ],
   "rewrites": [
     { "source": "/api/:path*", "destination": "https://maisoncolyne.fr/api/:path*" },
     { "source": "/uploads/:path*", "destination": "https://maisoncolyne.fr/uploads/:path*" },

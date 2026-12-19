@@ -10,7 +10,10 @@ const PrestationDetail = () => {
   const { prestations, loading } = useData();
   const prestation = prestations.find((p) => p.slug === slug);
 
-  usePageTitle(prestation ? prestation.title : null);
+  usePageTitle(prestation ? prestation.title : 'Séances', {
+    description: prestation?.shortDescription || prestation?.description,
+    image: prestation?.mainImage || prestation?.image
+  });
 
   if (!prestation) {
     return loading ? <div className="min-h-screen" /> : <Navigate to="/prestations" replace />;

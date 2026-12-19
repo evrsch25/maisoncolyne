@@ -7,7 +7,9 @@ import usePortfolio, { getAwarded } from '../../hooks/usePortfolio';
 import Photo from '../../components/Photo';
 
 const APropos = () => {
-  usePageTitle('À propos');
+  usePageTitle('À propos', {
+    description: 'Colyne, photographe en Dordogne : son parcours, son regard et sa façon de travailler la lumière naturelle.'
+  });
   const { config } = useData();
   const { photos } = usePortfolio();
   const [media, setMedia] = useState([]);

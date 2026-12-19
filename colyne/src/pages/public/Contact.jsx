@@ -3,7 +3,9 @@ import ContactForm from '../../components/ContactForm';
 import usePageTitle from '../../hooks/usePageTitle';
 
 const Contact = () => {
-  usePageTitle('Contact');
+  usePageTitle('Contact', {
+    description: 'Contacter Maison Colyne pour réserver une séance photo en Dordogne : formulaire, e-mail et téléphone.'
+  });
   const { config } = useData();
 
   const address =

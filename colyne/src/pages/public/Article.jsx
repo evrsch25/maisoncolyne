@@ -15,7 +15,11 @@ const Article = () => {
   const { blog, loading } = useData();
   const article = blog.find((post) => post.slug === slug);
 
-  usePageTitle(article ? article.title : null);
+  usePageTitle(article ? article.title : 'Journal', {
+    description: article?.excerpt,
+    image: article?.mainImage || article?.featured_image,
+    type: 'article'
+  });
 
   if (!article) {
     return loading ? <div className="min-h-screen" /> : <Navigate to="/blog" replace />;

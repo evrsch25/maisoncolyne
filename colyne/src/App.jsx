@@ -1,44 +1,48 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { DataProvider } from './context/DataContext';
 import { AuthProvider } from './context/AuthContext';
 import ThemeProvider from './components/ThemeProvider';
 
-// Layouts
+// Chargés d'emblée : la page d'accueil et son cadre. Le reste (dont tout l'admin)
+// n'est téléchargé qu'à la visite de la page concernée.
 import LayoutPublic from './layout/LayoutPublic';
-import LayoutAdmin from './layout/LayoutAdmin';
+import Home from './pages/public/Home';
+
+// Layouts
+const LayoutAdmin = lazy(() => import('./layout/LayoutAdmin'));
 
 // Pages publiques
-import Home from './pages/public/Home';
-import Portfolio from './pages/public/Portfolio';
-import Prestations from './pages/public/Prestations';
-import PrestationDetail from './pages/public/PrestationDetail';
-import APropos from './pages/public/APropos';
-import Contact from './pages/public/Contact';
-import Blog from './pages/public/Blog';
-import Article from './pages/public/Article';
-import MentionsLegales from './pages/public/MentionsLegales';
-import PolitiqueConfidentialite from './pages/public/PolitiqueConfidentialite';
-import CGV from './pages/public/CGV';
+const Portfolio = lazy(() => import('./pages/public/Portfolio'));
+const Prestations = lazy(() => import('./pages/public/Prestations'));
+const PrestationDetail = lazy(() => import('./pages/public/PrestationDetail'));
+const APropos = lazy(() => import('./pages/public/APropos'));
+const Contact = lazy(() => import('./pages/public/Contact'));
+const Blog = lazy(() => import('./pages/public/Blog'));
+const Article = lazy(() => import('./pages/public/Article'));
+const MentionsLegales = lazy(() => import('./pages/public/MentionsLegales'));
+const PolitiqueConfidentialite = lazy(() => import('./pages/public/PolitiqueConfidentialite'));
+const CGV = lazy(() => import('./pages/public/CGV'));
+const NotFound = lazy(() => import('./pages/public/NotFound'));
 
 // Pages admin
-import Login from './pages/admin/Login';
-import Dashboard from './pages/admin/Dashboard';
-import PrestationsAdmin from './pages/admin/PrestationsAdmin';
-import BlogAdmin from './pages/admin/BlogAdmin';
-import PagesAdmin from './pages/admin/PagesAdmin';
-import PortfolioAdmin from './pages/admin/PortfolioAdmin';
-import MediaStaticAdmin from './pages/admin/MediaStaticAdmin';
-import TestimonialsAdmin from './pages/admin/TestimonialsAdmin';
-import ContactMessagesAdmin from './pages/admin/ContactMessagesAdmin';
-import PagesLegalesAdmin from './pages/admin/PagesLegalesAdmin';
-import ActualitesAdmin from './pages/admin/ActualitesAdmin';
+const Login = lazy(() => import('./pages/admin/Login'));
+const Dashboard = lazy(() => import('./pages/admin/Dashboard'));
+const PrestationsAdmin = lazy(() => import('./pages/admin/PrestationsAdmin'));
+const BlogAdmin = lazy(() => import('./pages/admin/BlogAdmin'));
+const PagesAdmin = lazy(() => import('./pages/admin/PagesAdmin'));
+const PortfolioAdmin = lazy(() => import('./pages/admin/PortfolioAdmin'));
+const MediaStaticAdmin = lazy(() => import('./pages/admin/MediaStaticAdmin'));
+const TestimonialsAdmin = lazy(() => import('./pages/admin/TestimonialsAdmin'));
+const ContactMessagesAdmin = lazy(() => import('./pages/admin/ContactMessagesAdmin'));
+const PagesLegalesAdmin = lazy(() => import('./pages/admin/PagesLegalesAdmin'));
+const ActualitesAdmin = lazy(() => import('./pages/admin/ActualitesAdmin'));
 
 const ScrollToTop = () => {
   const { pathname } = useLocation();
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo(0, 0);
   }, [pathname]);
 
   return null;
@@ -51,6 +55,7 @@ function App() {
         <ThemeProvider>
         <Router>
           <ScrollToTop />
+          <Suspense fallback={<div className="min-h-screen" />}>
           <Routes>
             {/* Routes publiques */}
             <Route path="/" element={<LayoutPublic />}>
@@ -65,6 +70,7 @@ function App() {
               <Route path="mentions-legales" element={<MentionsLegales />} />
               <Route path="politique-confidentialite" element={<PolitiqueConfidentialite />} />
               <Route path="cgv" element={<CGV />} />
+              <Route path="*" element={<NotFound />} />
             </Route>
 
             {/* Route de connexion admin */}
@@ -84,6 +90,7 @@ function App() {
               <Route path="pages-legales" element={<PagesLegalesAdmin />} />
             </Route>
           </Routes>
+          </Suspense>
         </Router>
         </ThemeProvider>
       </DataProvider>

@@ -36,60 +36,45 @@ export const DataProvider = ({ children }) => {
   const [blog, setBlog] = useState([]);
   const [testimonials, setTestimonials] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [error] = useState(null);
 
   // Charger les données depuis l'API au démarrage
   useEffect(() => {
+    // Les quatre requêtes partent en même temps au lieu de s'attendre l'une l'autre.
     const fetchData = async () => {
-      try {
-        // Charger les prestations
-        try {
-          const prestationsResponse = await prestationsAPI.getAll();
-          if (prestationsResponse.success && prestationsResponse.data.length > 0) {
-            setPrestations(sortPrestationsByDate(prestationsResponse.data));
-          }
-        } catch (err) {
-          console.log('Utilisation des prestations JSON (API non disponible)');
-          setPrestations(sortPrestationsByDate(prestationsData));
-        }
+      const [prestationsRes, blogRes, configRes, testimonialsRes] = await Promise.allSettled([
+        prestationsAPI.getAll(),
+        blogAPI.getAll(),
+        configAPI.get(),
+        testimonialsAPI.getAll({ active: true })
+      ]);
 
-        // Charger le blog
-        try {
-          const blogResponse = await blogAPI.getAll();
-          if (blogResponse.success && blogResponse.data.length > 0) {
-            setBlog(sortBlogPosts(blogResponse.data));
-          }
-        } catch (err) {
-          console.log('Utilisation du blog JSON (API non disponible)');
-          setBlog(sortBlogPosts(blogData));
-        }
-
-        // Charger la config
-        try {
-          const configResponse = await configAPI.get();
-          if (configResponse.success && configResponse.data) {
-            setConfig(configResponse.data);
-          }
-        } catch (err) {
-          console.log('Utilisation de la config JSON (API non disponible)');
-        }
-
-        // Charger les témoignages
-        try {
-          const testimonialsResponse = await testimonialsAPI.getAll({ active: true });
-          if (testimonialsResponse.success && testimonialsResponse.data.length > 0) {
-            setTestimonials(testimonialsResponse.data);
-          }
-        } catch (err) {
-          console.log('Aucun témoignage disponible (API non disponible)');
-        }
-
-        setLoading(false);
-      } catch (err) {
-        console.error('Erreur lors du chargement des données:', err);
-        setError(err.message);
-        setLoading(false);
+      if (prestationsRes.status === 'fulfilled') {
+        const res = prestationsRes.value;
+        if (res.success && res.data.length > 0) setPrestations(sortPrestationsByDate(res.data));
+      } else {
+        console.log('Utilisation des prestations JSON (API non disponible)');
+        setPrestations(sortPrestationsByDate(prestationsData));
       }
+
+      if (blogRes.status === 'fulfilled') {
+        const res = blogRes.value;
+        if (res.success && res.data.length > 0) setBlog(sortBlogPosts(res.data));
+      } else {
+        console.log('Utilisation du blog JSON (API non disponible)');
+        setBlog(sortBlogPosts(blogData));
+      }
+
+      if (configRes.status === 'fulfilled' && configRes.value.success && configRes.value.data) {
+        setConfig(configRes.value.data);
+      }
+
+      if (testimonialsRes.status === 'fulfilled') {
+        const res = testimonialsRes.value;
+        if (res.success && res.data.length > 0) setTestimonials(res.data);
+      }
+
+      setLoading(false);
     };
 
     fetchData();
