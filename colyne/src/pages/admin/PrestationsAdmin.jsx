@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Plus, Pencil, Trash2, Upload, X, Save, Image as ImageIcon } from 'lucide-react';
-import { prestationsAPI, uploadAPI, getImageUrl } from '../../utils/api';
+import { Plus, Trash2, X, Camera, ImagePlus, ArrowUpRight } from 'lucide-react';
+import { prestationsAPI, uploadAPI, getThumbnailUrl } from '../../utils/api';
+import { PageHeader, Modal, EmptyState, Loader, Field } from '../../components/admin/ui';
 import { useData } from '../../context/DataContext';
 
 const PrestationsAdmin = () => {
@@ -12,6 +12,7 @@ const PrestationsAdmin = () => {
   const [showModal, setShowModal] = useState(false);
   const [currentPrestation, setCurrentPrestation] = useState(null);
   const [uploading, setUploading] = useState(false);
+  const [notice, setNotice] = useState(null);
 
   // Formulaire
   const [formData, setFormData] = useState({
@@ -180,9 +181,9 @@ const PrestationsAdmin = () => {
         if (res.success) {
           await loadPrestations(); // Recharger aussi la liste locale
           closeModal();
-          alert('✅ Prestation mise à jour avec succès !');
+          setNotice(`« ${formData.title} » est enregistrée.`);
         } else {
-          alert('❌ ' + (res.message || 'Erreur lors de la mise à jour'));
+          alert(res.message || "L'enregistrement a échoué.");
         }
       } else {
         // Créer via le contexte
@@ -190,19 +191,19 @@ const PrestationsAdmin = () => {
         if (res.success) {
           await loadPrestations(); // Recharger aussi la liste locale
           closeModal();
-          alert('✅ Prestation créée avec succès !');
+          setNotice(`« ${formData.title} » est créée.`);
         } else {
-          alert('❌ ' + (res.message || 'Erreur lors de la création'));
+          alert(res.message || 'La création a échoué.');
         }
       }
     } catch (err) {
-      alert('❌ Erreur lors de l\'enregistrement : ' + (err.response?.data?.message || err.message || 'Erreur inconnue'));
+      alert("L'enregistrement a échoué : " + (err.response?.data?.message || err.message || 'erreur inconnue'));
       console.error(err);
     }
   };
 
   const handleDelete = async (id) => {
-    if (!confirm('Êtes-vous sûr de vouloir supprimer cette prestation ?')) return;
+    if (!confirm('Supprimer définitivement cette séance ? Sa page disparaîtra du site.')) return;
 
     try {
       // Supprimer via le contexte pour synchroniser avec le frontend public
@@ -253,425 +254,218 @@ const PrestationsAdmin = () => {
     setFormData({ ...formData, included: newIncluded });
   };
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-rose-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Chargement...</p>
-        </div>
-      </div>
-    );
-  }
+  if (loading) return <Loader />;
+
+  const set = (key) => (e) => setFormData({ ...formData, [key]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
 
   return (
-    <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900">Séances</h1>
-          <p className="mt-2 text-gray-600">Les séances proposées : textes, photos, tarifs</p>
-        </div>
-        <button onClick={() => openModal()} className="btn-primary flex items-center gap-2">
-          <Plus size={20} />
-          Ajouter une prestation
-        </button>
-      </div>
+    <>
+      <PageHeader
+        eyebrow="Le site"
+        title="Séances"
+        description="Les séances proposées : textes, photos, formules et tarifs. Chacune a sa propre page sur le site."
+        actions={
+          <button type="button" onClick={() => openModal()} className="adm-btn-primary">
+            <Plus size={16} strokeWidth={1.5} /> Nouvelle séance
+          </button>
+        }
+      />
 
-      {error && (
-        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">
-          {error}
-        </div>
+      {error && <p className="adm-alert-error mb-6">{error}</p>}
+      {notice && (
+        <p className="adm-alert-success mb-6 flex items-center justify-between gap-4" role="status">
+          {notice}
+          <button type="button" onClick={() => setNotice(null)} className="text-ink/40 hover:text-ink" aria-label="Fermer">
+            <X size={16} />
+          </button>
+        </p>
       )}
 
-      {/* Grille de prestations */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {prestations.map((prestation) => (
-          <motion.div
-            key={prestation._id}
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="bg-white rounded-lg shadow-md overflow-hidden"
-          >
-            <div className="relative aspect-video">
-              {prestation.mainImage ? (
-                <img
-                  src={getImageUrl(prestation.mainImage)}
-                  alt={prestation.title}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <div className="w-full h-full bg-gray-200 flex items-center justify-center">
-                  <ImageIcon size={48} className="text-gray-400" />
+      {prestations.length === 0 ? (
+        <EmptyState
+          icon={Camera}
+          title="Aucune séance pour le moment"
+          action={
+            <button type="button" onClick={() => openModal()} className="adm-btn-primary">
+              <Plus size={16} strokeWidth={1.5} /> Créer la première séance
+            </button>
+          }
+        />
+      ) : (
+        <ul className="adm-panel divide-y divide-ink/10">
+          {prestations.map((prestation) => (
+            <li key={prestation._id} className="flex items-center gap-4 sm:gap-5 p-4 sm:p-5">
+              <button type="button" onClick={() => openModal(prestation)} className="w-16 sm:w-20 aspect-[4/5] shrink-0 bg-linen overflow-hidden">
+                {prestation.mainImage && <img src={getThumbnailUrl(prestation.mainImage)} alt="" className="w-full h-full object-cover" loading="lazy" />}
+              </button>
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <button type="button" onClick={() => openModal(prestation)} className="adm-h3 text-left hover:underline underline-offset-4">
+                    {prestation.title}
+                  </button>
+                  {prestation.featured && <span className="adm-badge">Mise en avant</span>}
                 </div>
-              )}
-              {prestation.featured && (
-                <span className="absolute top-2 right-2 bg-yellow-500 text-white text-xs px-2 py-1 rounded">
-                  ⭐ Featured
-                </span>
-              )}
-            </div>
-            <div className="p-4">
-              <h3 className="font-bold text-lg text-gray-900 mb-1">{prestation.title}</h3>
-              <p className="text-sm text-gray-600 mb-2">{prestation.shortDescription}</p>
-              <p className="text-sm font-semibold text-rose-600 mb-3">{prestation.basePrice}</p>
-              <div className="flex gap-2">
-                <button
-                  onClick={() => openModal(prestation)}
-                  className="flex-1 py-2 px-3 bg-blue-50 text-blue-600 rounded hover:bg-blue-100 transition flex items-center justify-center gap-1"
-                >
-                  <Pencil size={16} />
+                <p className="text-sm text-muted mt-1 line-clamp-2 max-w-xl">{prestation.shortDescription}</p>
+                <p className="text-sm mt-1.5">{prestation.basePrice}</p>
+              </div>
+              <div className="flex items-center gap-1 shrink-0">
+                <a href={`/prestation/${prestation.slug}`} target="_blank" rel="noreferrer" className="adm-icon-btn hidden sm:inline-flex" title="Voir la page" aria-label="Voir la page">
+                  <ArrowUpRight size={17} strokeWidth={1.5} />
+                </a>
+                <button type="button" onClick={() => openModal(prestation)} className="adm-btn-secondary adm-btn-sm hidden sm:inline-flex">
                   Modifier
                 </button>
-                <button
-                  onClick={() => handleDelete(prestation._id)}
-                  className="flex-1 py-2 px-3 bg-red-50 text-red-600 rounded hover:bg-red-100 transition flex items-center justify-center gap-1"
-                >
-                  <Trash2 size={16} />
-                  Supprimer
+                <button type="button" onClick={() => handleDelete(prestation._id)} className="adm-icon-btn hover:text-accent" title="Supprimer" aria-label={`Supprimer ${prestation.title}`}>
+                  <Trash2 size={17} strokeWidth={1.5} />
                 </button>
               </div>
-            </div>
-          </motion.div>
-        ))}
-      </div>
-
-      {prestations.length === 0 && (
-        <div className="text-center py-12">
-          <ImageIcon size={48} className="mx-auto text-gray-400 mb-4" />
-          <p className="text-gray-600">Aucune prestation</p>
-        </div>
+            </li>
+          ))}
+        </ul>
       )}
 
-      {/* Modal */}
-      <AnimatePresence>
-        {showModal && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4"
-            onClick={closeModal}
-          >
-            <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              className="bg-white rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="p-6 border-b border-gray-200 flex justify-between items-center sticky top-0 bg-white z-10">
-                <h2 className="text-2xl font-bold text-gray-900">
-                  {currentPrestation ? 'Modifier la prestation' : 'Ajouter une prestation'}
-                </h2>
-                <button onClick={closeModal} className="text-gray-400 hover:text-gray-600">
-                  <X size={24} />
-                </button>
-              </div>
+      <Modal
+        open={showModal}
+        onClose={closeModal}
+        eyebrow={currentPrestation ? 'Modifier la séance' : 'Nouvelle séance'}
+        title={formData.title || 'Sans titre'}
+        size="max-w-4xl"
+        footer={
+          <>
+            <button type="button" onClick={closeModal} className="adm-btn-ghost">
+              Annuler
+            </button>
+            <button type="submit" form="prestation-form" disabled={uploading} className="adm-btn-primary">
+              {currentPrestation ? 'Enregistrer' : 'Créer la séance'}
+            </button>
+          </>
+        }
+      >
+        <form id="prestation-form" onSubmit={handleSubmit} className="space-y-10">
+          <section className="space-y-5">
+            <h3 className="adm-eyebrow">La séance</h3>
+            <div className="grid md:grid-cols-2 gap-5">
+              <Field label="Titre *">
+                <input type="text" value={formData.title} onChange={set('title')} required className="adm-input" />
+              </Field>
+              <Field label="Adresse de la page *" help={`maisoncolyne.fr/prestation/${formData.slug || '…'}`}>
+                <input type="text" value={formData.slug} onChange={set('slug')} required className="adm-input" />
+              </Field>
+            </div>
+            <Field label="Phrase de présentation *" help="Affichée sous le titre dans la liste des séances.">
+              <input type="text" value={formData.shortDescription} onChange={set('shortDescription')} required maxLength={200} className="adm-input" />
+            </Field>
+            <Field label="Texte de la page *">
+              <textarea value={formData.description} onChange={set('description')} required rows={7} className="adm-input" />
+            </Field>
+            <div className="grid md:grid-cols-2 gap-5">
+              <Field label="Prix affiché *">
+                <input type="text" value={formData.basePrice} onChange={set('basePrice')} required className="adm-input" placeholder="À partir de 150 €" />
+              </Field>
+              <Field label="Lieu *">
+                <input type="text" value={formData.location} onChange={set('location')} required className="adm-input" placeholder="En studio" />
+              </Field>
+            </div>
+            <label className="flex items-center gap-2.5 text-sm">
+              <input type="checkbox" checked={formData.featured} onChange={set('featured')} />
+              Mettre cette séance en avant
+            </label>
+          </section>
 
-              <form onSubmit={handleSubmit} className="p-6 space-y-6">
-                {/* Informations de base */}
-                <div className="space-y-4">
-                  <h3 className="font-semibold text-lg text-gray-900">Informations de base</h3>
-                  
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Titre *</label>
-                      <input
-                        type="text"
-                        value={formData.title}
-                        onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                        required
-                        className="input-field"
-                      />
-                    </div>
-                    
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Slug *</label>
-                      <input
-                        type="text"
-                        value={formData.slug}
-                        onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
-                        required
-                        className="input-field"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Description courte *</label>
-                    <input
-                      type="text"
-                      value={formData.shortDescription}
-                      onChange={(e) => setFormData({ ...formData, shortDescription: e.target.value })}
-                      required
-                      maxLength={200}
-                      className="input-field"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Description complète *</label>
-                    <textarea
-                      value={formData.description}
-                      onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                      required
-                      rows={4}
-                      className="input-field"
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Prix de base *</label>
-                      <input
-                        type="text"
-                        value={formData.basePrice}
-                        onChange={(e) => setFormData({ ...formData, basePrice: e.target.value })}
-                        required
-                        className="input-field"
-                        placeholder="À partir de 150€"
-                      />
-                    </div>
-                    
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Lieu *</label>
-                      <input
-                        type="text"
-                        value={formData.location}
-                        onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-                        required
-                        className="input-field"
-                        placeholder="En studio"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="flex items-center gap-2">
-                      <input
-                        type="checkbox"
-                        checked={formData.featured}
-                        onChange={(e) => setFormData({ ...formData, featured: e.target.checked })}
-                        className="rounded text-rose-600"
-                      />
-                      <span className="text-sm font-medium text-gray-700">Prestation mise en avant</span>
+          <section className="space-y-5">
+            <h3 className="adm-eyebrow">Photos</h3>
+            <div className="grid md:grid-cols-[11rem_1fr] gap-6">
+              <Field label="Photo principale">
+                <div className="relative aspect-[4/5] bg-linen overflow-hidden">
+                  {formData.mainImage ? (
+                    <>
+                      <img src={getThumbnailUrl(formData.mainImage)} alt="" className="w-full h-full object-cover" />
+                      <button type="button" onClick={() => setFormData({ ...formData, mainImage: '' })} className="absolute top-1.5 right-1.5 w-7 h-7 inline-flex items-center justify-center bg-white/90 hover:bg-white" aria-label="Retirer la photo principale">
+                        <X size={14} />
+                      </button>
+                    </>
+                  ) : (
+                    <label htmlFor="main-image-upload" className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-sm text-muted cursor-pointer hover:text-ink">
+                      <ImagePlus size={22} strokeWidth={1.25} />
+                      {uploading ? 'Envoi…' : 'Ajouter'}
                     </label>
-                  </div>
+                  )}
+                  <input type="file" accept="image/*" onChange={handleMainImageUpload} disabled={uploading} className="sr-only" id="main-image-upload" />
                 </div>
-
-                {/* Images */}
-                <div className="space-y-4">
-                  <h3 className="font-semibold text-lg text-gray-900">Images</h3>
-                  
-                  {/* Image principale */}
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Image principale <span className="text-xs text-gray-500">(pour les cards et fond de page détail)</span>
-                    </label>
-                    <div className="border-2 border-dashed border-gray-300 rounded-lg p-4">
-                      {formData.mainImage ? (
-                        <div className="relative">
-                          <img
-                            src={getImageUrl(formData.mainImage)}
-                            alt="Preview"
-                            className="max-h-48 mx-auto rounded"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => setFormData({ ...formData, mainImage: '' })}
-                            className="absolute top-2 right-2 p-2 bg-red-500 text-white rounded-full hover:bg-red-600"
-                          >
-                            <Trash2 size={16} />
-                          </button>
-                        </div>
-                      ) : (
-                        <div className="text-center">
-                          <Upload className="mx-auto text-gray-400 mb-2" size={32} />
-                          <p className="text-sm text-gray-600 mb-2">
-                            {uploading ? 'Upload en cours...' : 'Cliquez pour uploader l\'image principale'}
-                          </p>
-                          <input
-                            type="file"
-                            accept="image/*"
-                            onChange={handleMainImageUpload}
-                            disabled={uploading}
-                            className="hidden"
-                            id="main-image-upload"
-                          />
-                          <label
-                            htmlFor="main-image-upload"
-                            className="inline-block px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg cursor-pointer"
-                          >
-                            Choisir une image
-                          </label>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Galerie d'inspiration */}
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Galerie d'inspiration <span className="text-xs text-gray-500">(images multiples)</span>
-                    </label>
-                    <div className="border-2 border-dashed border-gray-300 rounded-lg p-4">
-                      <div className="grid grid-cols-3 gap-2 mb-3">
-                        {formData.inspirationGallery.map((img, index) => (
-                          <div key={index} className="relative">
-                            <img
-                              src={getImageUrl(img)}
-                              alt={`Gallery ${index}`}
-                              className="w-full h-24 object-cover rounded"
-                            />
-                            <button
-                              type="button"
-                              onClick={() => removeGalleryImage(index)}
-                              className="absolute -top-2 -right-2 p-1 bg-red-500 text-white rounded-full hover:bg-red-600"
-                            >
-                              <X size={14} />
-                            </button>
-                          </div>
-                        ))}
-                      </div>
-                      <div className="text-center">
-                        <input
-                          type="file"
-                          accept="image/*"
-                          multiple
-                          onChange={handleGalleryUpload}
-                          disabled={uploading}
-                          className="hidden"
-                          id="gallery-upload"
-                        />
-                        <label
-                          htmlFor="gallery-upload"
-                          className="inline-block px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg cursor-pointer"
-                        >
-                          {uploading ? 'Upload en cours...' : 'Ajouter des images'}
-                        </label>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Détails de prix (3 types de séances) */}
-                <div className="space-y-4">
-                  <div className="flex justify-between items-center">
-                    <h3 className="font-semibold text-lg text-gray-900">Détails de prix (types de séances)</h3>
-                    <button
-                      type="button"
-                      onClick={addPriceDetail}
-                      className="btn-secondary text-sm"
-                    >
-                      + Ajouter un type
-                    </button>
-                  </div>
-                  {formData.priceDetails.map((detail, index) => (
-                    <div key={index} className="p-4 border border-gray-200 rounded-lg space-y-3">
-                      <div className="flex justify-between items-center">
-                        <h4 className="font-medium text-gray-700">Type de séance {index + 1}</h4>
-                        <button
-                          type="button"
-                          onClick={() => removePriceDetail(index)}
-                          className="text-red-600 hover:text-red-700"
-                        >
-                          <Trash2 size={18} />
-                        </button>
-                      </div>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                        <input
-                          type="text"
-                          placeholder="Nom du type (ex: Solo, Couple)"
-                          value={detail.sessionType}
-                          onChange={(e) => updatePriceDetail(index, 'sessionType', e.target.value)}
-                          className="input-field"
-                        />
-                        <input
-                          type="number"
-                          placeholder="Prix (€)"
-                          value={detail.price}
-                          onChange={(e) => updatePriceDetail(index, 'price', e.target.value)}
-                          className="input-field"
-                        />
-                      </div>
-                      <input
-                        type="text"
-                        placeholder="Livrables (ex: 15 photos retouchées)"
-                        value={detail.deliverables}
-                        onChange={(e) => updatePriceDetail(index, 'deliverables', e.target.value)}
-                        className="input-field"
-                      />
-                      <textarea
-                        placeholder="Description supplémentaire"
-                        value={detail.description}
-                        onChange={(e) => updatePriceDetail(index, 'description', e.target.value)}
-                        rows={2}
-                        className="input-field"
-                      />
-                    </div>
-                  ))}
-                </div>
-
-                {/* Inclus dans la prestation */}
-                <div className="space-y-4">
-                  <div className="flex justify-between items-center">
-                    <h3 className="font-semibold text-lg text-gray-900">Inclus dans la prestation</h3>
-                    <button
-                      type="button"
-                      onClick={addIncluded}
-                      className="btn-secondary text-sm"
-                    >
-                      + Ajouter un élément
-                    </button>
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Titre de la liste sur le site
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="Toujours compris"
-                      value={formData.includedTitle}
-                      onChange={(e) => setFormData({ ...formData, includedTitle: e.target.value })}
-                      className="input-field"
-                    />
-                  </div>
-                  {formData.included.map((item, index) => (
-                    <div key={index} className="flex gap-2">
-                      <input
-                        type="text"
-                        placeholder="Ex: Séance photo de 1h30"
-                        value={item}
-                        onChange={(e) => updateIncluded(index, e.target.value)}
-                        className="input-field flex-1"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => removeIncluded(index)}
-                        className="p-2 text-red-600 hover:bg-red-50 rounded"
-                      >
-                        <Trash2 size={18} />
+              </Field>
+              <Field label="Galerie de la page" help="Les photos affichées sur la page de la séance.">
+                <div className="grid grid-cols-4 sm:grid-cols-6 gap-1.5">
+                  {formData.inspirationGallery.map((img, index) => (
+                    <div key={`${img}-${index}`} className="relative aspect-square bg-linen overflow-hidden group">
+                      <img src={getThumbnailUrl(img)} alt="" className="w-full h-full object-cover" loading="lazy" />
+                      <button type="button" onClick={() => removeGalleryImage(index)} className="absolute top-1 right-1 w-6 h-6 inline-flex items-center justify-center bg-white/90 hover:bg-white opacity-100 sm:opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity" aria-label="Retirer cette photo">
+                        <X size={13} />
                       </button>
                     </div>
                   ))}
+                  <label htmlFor="gallery-upload" className="aspect-square flex flex-col items-center justify-center gap-1 border border-dashed border-ink/25 text-xs text-muted cursor-pointer hover:border-ink hover:text-ink transition-colors">
+                    <Plus size={18} strokeWidth={1.25} />
+                    {uploading ? 'Envoi…' : 'Ajouter'}
+                  </label>
+                  <input type="file" accept="image/*" multiple onChange={handleGalleryUpload} disabled={uploading} className="sr-only" id="gallery-upload" />
                 </div>
+              </Field>
+            </div>
+          </section>
 
-                {/* Boutons */}
-                <div className="flex justify-end gap-3 pt-4 border-t sticky bottom-0 bg-white">
-                  <button type="button" onClick={closeModal} className="btn-secondary">
-                    Annuler
-                  </button>
-                  <button type="submit" className="btn-primary flex items-center gap-2">
-                    <Save size={18} />
-                    {currentPrestation ? 'Mettre à jour' : 'Créer'}
+          <section className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="adm-eyebrow">Formules et tarifs</h3>
+              <button type="button" onClick={addPriceDetail} className="adm-btn-secondary adm-btn-sm">
+                <Plus size={14} strokeWidth={1.5} /> Ajouter une formule
+              </button>
+            </div>
+            {formData.priceDetails.length === 0 && <p className="text-sm text-muted">Aucune formule : seul le prix affiché apparaît sur la page.</p>}
+            {formData.priceDetails.map((detail, index) => (
+              <div key={index} className="border border-ink/10 bg-white p-4 space-y-3">
+                <div className="grid grid-cols-[1fr_8rem_auto] gap-3 items-end">
+                  <Field label="Nom de la formule">
+                    <input type="text" placeholder="Essence, Signature…" value={detail.sessionType} onChange={(e) => updatePriceDetail(index, 'sessionType', e.target.value)} className="adm-input" />
+                  </Field>
+                  <Field label="Prix (€)">
+                    <input type="number" value={detail.price} onChange={(e) => updatePriceDetail(index, 'price', e.target.value)} className="adm-input" />
+                  </Field>
+                  <button type="button" onClick={() => removePriceDetail(index)} className="adm-icon-btn h-[46px] hover:text-accent" aria-label="Supprimer cette formule">
+                    <Trash2 size={17} strokeWidth={1.5} />
                   </button>
                 </div>
-              </form>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
+                <Field label="Ce qui est livré">
+                  <input type="text" placeholder="10 photos soigneusement retouchées" value={detail.deliverables} onChange={(e) => updatePriceDetail(index, 'deliverables', e.target.value)} className="adm-input" />
+                </Field>
+                <Field label="Détails" help="Une ligne par élément.">
+                  <textarea value={detail.description} onChange={(e) => updatePriceDetail(index, 'description', e.target.value)} rows={3} className="adm-input" />
+                </Field>
+              </div>
+            ))}
+          </section>
+
+          <section className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="adm-eyebrow">Toujours compris</h3>
+              <button type="button" onClick={addIncluded} className="adm-btn-secondary adm-btn-sm">
+                <Plus size={14} strokeWidth={1.5} /> Ajouter un élément
+              </button>
+            </div>
+            <Field label="Titre de la liste sur le site">
+              <input type="text" placeholder="Toujours compris" value={formData.includedTitle} onChange={set('includedTitle')} className="adm-input" />
+            </Field>
+            {formData.included.map((item, index) => (
+              <div key={index} className="flex gap-2">
+                <input type="text" placeholder="Préparation et accompagnement avant la séance" value={item} onChange={(e) => updateIncluded(index, e.target.value)} className="adm-input flex-1" aria-label={`Élément ${index + 1}`} />
+                <button type="button" onClick={() => removeIncluded(index)} className="adm-icon-btn h-[46px] hover:text-accent" aria-label="Supprimer cet élément">
+                  <Trash2 size={17} strokeWidth={1.5} />
+                </button>
+              </div>
+            ))}
+          </section>
+        </form>
+      </Modal>
+    </>
   );
 };
 

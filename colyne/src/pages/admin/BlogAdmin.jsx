@@ -1,7 +1,16 @@
 import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Plus, Pencil, Trash2, Upload, X, Save, Image as ImageIcon } from 'lucide-react';
-import { blogAPI, uploadAPI, getImageUrl } from '../../utils/api';
+import { Plus, Trash2, X, FileText, ImagePlus, ArrowUpRight } from 'lucide-react';
+import { blogAPI, uploadAPI, getThumbnailUrl } from '../../utils/api';
+import { PageHeader, Modal, EmptyState, Loader, Field } from '../../components/admin/ui';
+
+/** « Comment bien se préparer ? » → « comment-bien-se-preparer » */
+const slugify = (text) =>
+  text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
 
 const getTodayISO = () => new Date().toISOString().split('T')[0];
 const formatDateForInput = (value) => {
@@ -151,7 +160,7 @@ const BlogAdmin = () => {
 
     try {
       const { date, ...rest } = formData;
-      const payload = { ...rest };
+      const payload = { ...rest, tags: rest.tags.map((t) => t.trim()).filter(Boolean) };
 
       if (date) {
         payload.createdAt = new Date(date).toISOString();
@@ -178,7 +187,7 @@ const BlogAdmin = () => {
   };
 
   const handleDelete = async (id) => {
-    if (!confirm('Êtes-vous sûr de vouloir supprimer cet article ?')) return;
+    if (!confirm('Supprimer définitivement cet article ?')) return;
 
     try {
       const res = await blogAPI.delete(id);
@@ -191,398 +200,178 @@ const BlogAdmin = () => {
     }
   };
 
-  // Gestion des tags
-  const addTag = () => {
-    setFormData({ ...formData, tags: [...formData.tags, ''] });
-  };
+  if (loading) return <Loader />;
 
-  const updateTag = (index, value) => {
-    const newTags = [...formData.tags];
-    newTags[index] = value;
-    setFormData({ ...formData, tags: newTags });
-  };
-
-  const removeTag = (index) => {
-    const newTags = formData.tags.filter((_, i) => i !== index);
-    setFormData({ ...formData, tags: newTags });
-  };
-
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-rose-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Chargement...</p>
-        </div>
-      </div>
-    );
-  }
+  const set = (key) => (e) => setFormData({ ...formData, [key]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
+  const setTitle = (e) =>
+    setFormData({ ...formData, title: e.target.value, ...(!currentArticle && { slug: slugify(e.target.value) }) });
+  const sorted = [...articles].sort((a, b) => new Date(b.createdAt || b.date) - new Date(a.createdAt || a.date));
 
   return (
-    <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900">Journal</h1>
-          <p className="mt-2 text-gray-600">Les articles du journal</p>
-        </div>
-        <button onClick={() => openModal()} className="btn-primary flex items-center gap-2">
-          <Plus size={20} />
-          Ajouter un article
-        </button>
-      </div>
+    <>
+      <PageHeader
+        eyebrow="Le site"
+        title="Journal"
+        description="Les articles du journal : conseils, coulisses, nouvelles du studio."
+        actions={
+          <button type="button" onClick={() => openModal()} className="adm-btn-primary">
+            <Plus size={16} strokeWidth={1.5} /> Nouvel article
+          </button>
+        }
+      />
 
-      {error && (
-        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">
-          {error}
-        </div>
-      )}
+      {error && <p className="adm-alert-error mb-6">{error}</p>}
 
-      {/* Grille d'articles */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {articles.map((article) => (
-          <motion.div
-            key={article._id}
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="bg-white rounded-lg shadow-md overflow-hidden"
-          >
-            <div className="relative aspect-video">
-              {article.mainImage ? (
-                <img
-                  src={getImageUrl(article.mainImage)}
-                  alt={article.title}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <div className="w-full h-full bg-gray-200 flex items-center justify-center">
-                  <ImageIcon size={48} className="text-gray-400" />
+      {articles.length === 0 ? (
+        <EmptyState
+          icon={FileText}
+          title="Aucun article pour le moment"
+          action={
+            <button type="button" onClick={() => openModal()} className="adm-btn-primary">
+              <Plus size={16} strokeWidth={1.5} /> Écrire le premier article
+            </button>
+          }
+        />
+      ) : (
+        <ul className="adm-panel divide-y divide-ink/10">
+          {sorted.map((article) => (
+            <li key={article._id} className="flex items-center gap-4 sm:gap-5 p-4 sm:p-5">
+              <button type="button" onClick={() => openModal(article)} className="w-20 sm:w-28 aspect-[4/3] shrink-0 bg-linen overflow-hidden">
+                {article.mainImage && <img src={getThumbnailUrl(article.mainImage)} alt="" className="w-full h-full object-cover" loading="lazy" />}
+              </button>
+              <div className="min-w-0 flex-1">
+                <p className="text-xs text-muted">
+                  {article.category} · {new Date(article.createdAt || article.date || Date.now()).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}
+                </p>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1">
+                  <button type="button" onClick={() => openModal(article)} className="adm-h3 text-left hover:underline underline-offset-4">
+                    {article.title}
+                  </button>
+                  {article.published === false && <span className="adm-badge-accent">Brouillon</span>}
+                  {article.featured && <span className="adm-badge">À la une</span>}
                 </div>
-              )}
-              <div className="absolute top-2 left-2 flex gap-2">
-                {article.featured && (
-                  <span className="bg-yellow-500 text-white text-xs px-2 py-1 rounded">⭐</span>
+                <p className="text-sm text-muted mt-1 line-clamp-1 max-w-2xl hidden sm:block">{article.excerpt}</p>
+              </div>
+              <div className="flex items-center gap-1 shrink-0">
+                {article.published !== false && (
+                  <a href={`/blog/${article.slug}`} target="_blank" rel="noreferrer" className="adm-icon-btn hidden sm:inline-flex" title="Voir l'article" aria-label="Voir l'article">
+                    <ArrowUpRight size={17} strokeWidth={1.5} />
+                  </a>
                 )}
-                {!article.published && (
-                  <span className="bg-gray-500 text-white text-xs px-2 py-1 rounded">Brouillon</span>
-                )}
-                      </div>
-                    </div>
-            <div className="p-4">
-              <div className="text-xs text-gray-500 mb-1">{article.category}</div>
-              <h3 className="font-bold text-lg text-gray-900 mb-1 line-clamp-2">{article.title}</h3>
-              <p className="text-xs text-gray-400 mb-2">
-                {new Date(article.createdAt || article.date || Date.now()).toLocaleDateString('fr-FR')}
-              </p>
-              <p className="text-sm text-gray-600 mb-3 line-clamp-2">{article.excerpt}</p>
-              <div className="flex gap-2">
-                      <button
-                  onClick={() => openModal(article)}
-                  className="flex-1 py-2 px-3 bg-blue-50 text-blue-600 rounded hover:bg-blue-100 transition flex items-center justify-center gap-1"
-                      >
-                  <Pencil size={16} />
+                <button type="button" onClick={() => openModal(article)} className="adm-btn-secondary adm-btn-sm hidden sm:inline-flex">
                   Modifier
-                      </button>
-                      <button
-                  onClick={() => handleDelete(article._id)}
-                  className="flex-1 py-2 px-3 bg-red-50 text-red-600 rounded hover:bg-red-100 transition flex items-center justify-center gap-1"
-                      >
-                        <Trash2 size={16} />
-                  Supprimer
-                      </button>
-                    </div>
-            </div>
-          </motion.div>
-              ))}
-      </div>
-
-      {articles.length === 0 && (
-        <div className="text-center py-12">
-          <ImageIcon size={48} className="mx-auto text-gray-400 mb-4" />
-          <p className="text-gray-600">Aucun article</p>
-        </div>
-      )}
-
-      {/* Modal */}
-      <AnimatePresence>
-        {showModal && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4"
-            onClick={closeModal}
-          >
-            <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              className="bg-white rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="p-6 border-b border-gray-200 flex justify-between items-center sticky top-0 bg-white z-10">
-                <h2 className="text-2xl font-bold text-gray-900">
-                  {currentArticle ? 'Modifier l\'article' : 'Ajouter un article'}
-                </h2>
-                <button onClick={closeModal} className="text-gray-400 hover:text-gray-600">
-                  <X size={24} />
+                </button>
+                <button type="button" onClick={() => handleDelete(article._id)} className="adm-icon-btn hover:text-accent" title="Supprimer" aria-label={`Supprimer ${article.title}`}>
+                  <Trash2 size={17} strokeWidth={1.5} />
                 </button>
               </div>
+            </li>
+          ))}
+        </ul>
+      )}
 
-              <form onSubmit={handleSubmit} className="p-6 space-y-6">
-                {/* Informations de base */}
-                <div className="space-y-4">
-                  <h3 className="font-semibold text-lg text-gray-900">Informations de base</h3>
-                  
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Titre *</label>
-                    <input
-                      type="text"
-                      value={formData.title}
-                        onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                      required
-                      className="input-field"
-                    />
+      <Modal
+        open={showModal}
+        onClose={closeModal}
+        eyebrow={currentArticle ? "Modifier l'article" : 'Nouvel article'}
+        title={formData.title || 'Sans titre'}
+        size="max-w-5xl"
+        footer={
+          <>
+            <button type="button" onClick={closeModal} className="adm-btn-ghost">
+              Annuler
+            </button>
+            <button type="submit" form="article-form" disabled={uploading} className="adm-btn-primary">
+              {currentArticle ? 'Enregistrer' : formData.published ? "Publier l'article" : 'Enregistrer le brouillon'}
+            </button>
+          </>
+        }
+      >
+        <form id="article-form" onSubmit={handleSubmit} className="grid lg:grid-cols-[1fr_17rem] gap-8">
+          <div className="space-y-5 min-w-0">
+            <Field label="Titre *">
+              <input type="text" value={formData.title} onChange={setTitle} required className="adm-input text-lg" />
+            </Field>
+            <Field label="Résumé *" help={`Affiché dans la liste des articles. ${formData.excerpt.length}/300 caractères.`}>
+              <textarea value={formData.excerpt} onChange={set('excerpt')} required maxLength={300} rows={3} className="adm-input" />
+            </Field>
+            <Field label="Texte de l'article *" help="Une ligne vide entre deux paragraphes.">
+              <textarea value={formData.content} onChange={set('content')} required rows={16} className="adm-input" />
+            </Field>
+            <Field label="Photos dans l'article">
+              <div className="grid grid-cols-4 sm:grid-cols-6 gap-1.5">
+                {formData.additionalImages.map((img, index) => (
+                  <div key={`${img}-${index}`} className="relative aspect-square bg-linen overflow-hidden group">
+                    <img src={getThumbnailUrl(img)} alt="" className="w-full h-full object-cover" loading="lazy" />
+                    <button type="button" onClick={() => removeAdditionalImage(index)} className="absolute top-1 right-1 w-6 h-6 inline-flex items-center justify-center bg-white/90 hover:bg-white" aria-label="Retirer cette photo">
+                      <X size={13} />
+                    </button>
                   </div>
+                ))}
+                <label htmlFor="additional-images-upload" className="aspect-square flex flex-col items-center justify-center gap-1 border border-dashed border-ink/25 text-xs text-muted cursor-pointer hover:border-ink hover:text-ink transition-colors">
+                  <Plus size={18} strokeWidth={1.25} />
+                  {uploading ? 'Envoi…' : 'Ajouter'}
+                </label>
+                <input type="file" accept="image/*" multiple onChange={handleAdditionalImagesUpload} disabled={uploading} className="sr-only" id="additional-images-upload" />
+              </div>
+            </Field>
+          </div>
 
-                  <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Slug *</label>
-                    <input
-                      type="text"
-                      value={formData.slug}
-                        onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
-                      required
-                      className="input-field"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Catégorie *</label>
-                      <input
-                        type="text"
-                      value={formData.category}
-                        onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                        required
-                      className="input-field"
-                        placeholder="Ex: Maternité, Conseils"
-                      />
-                  </div>
-
-                  <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Date de publication *</label>
-                    <input
-                        type="date"
-                        value={formData.date}
-                        onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                        required
-                      className="input-field"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Auteur</label>
-                    <input
-                      type="text"
-                      value={formData.author}
-                      onChange={(e) => setFormData({ ...formData, author: e.target.value })}
-                      className="input-field"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Extrait *</label>
-                  <textarea
-                    value={formData.excerpt}
-                      onChange={(e) => setFormData({ ...formData, excerpt: e.target.value })}
-                    required
-                      maxLength={300}
-                      rows={3}
-                      className="input-field"
-                      placeholder="Résumé de l'article (max 300 caractères)"
-                  />
-                </div>
-
-                <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Contenu *</label>
-                  <textarea
-                    value={formData.content}
-                      onChange={(e) => setFormData({ ...formData, content: e.target.value })}
-                    required
-                    rows={8}
-                      className="input-field"
-                      placeholder="Contenu complet de l'article..."
-                  />
-                </div>
-
-                  <div className="flex items-center gap-6">
-                    <label className="flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    checked={formData.featured}
-                        onChange={(e) => setFormData({ ...formData, featured: e.target.checked })}
-                        className="rounded text-rose-600"
-                      />
-                      <span className="text-sm font-medium text-gray-700">Article mis en avant</span>
-                    </label>
-
-                    <label className="flex items-center gap-2">
-                      <input
-                        type="checkbox"
-                        checked={formData.published}
-                        onChange={(e) => setFormData({ ...formData, published: e.target.checked })}
-                        className="rounded text-rose-600"
-                      />
-                      <span className="text-sm font-medium text-gray-700">Publié</span>
-                    </label>
-                  </div>
-                </div>
-
-                {/* Images */}
-                <div className="space-y-4">
-                  <h3 className="font-semibold text-lg text-gray-900">Images</h3>
-                  
-                  {/* Image principale */}
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Image principale
-                    </label>
-                    <div className="border-2 border-dashed border-gray-300 rounded-lg p-4">
-                      {formData.mainImage ? (
-                        <div className="relative">
-                          <img
-                            src={getImageUrl(formData.mainImage)}
-                            alt="Preview"
-                            className="max-h-48 mx-auto rounded"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => setFormData({ ...formData, mainImage: '' })}
-                            className="absolute top-2 right-2 p-2 bg-red-500 text-white rounded-full hover:bg-red-600"
-                          >
-                            <Trash2 size={16} />
-                          </button>
-                        </div>
-                      ) : (
-                        <div className="text-center">
-                          <Upload className="mx-auto text-gray-400 mb-2" size={32} />
-                          <p className="text-sm text-gray-600 mb-2">
-                            {uploading ? 'Upload en cours...' : 'Cliquez pour uploader l\'image principale'}
-                          </p>
-                          <input
-                            type="file"
-                            accept="image/*"
-                            onChange={handleMainImageUpload}
-                            disabled={uploading}
-                            className="hidden"
-                            id="main-image-upload"
-                          />
-                          <label
-                            htmlFor="main-image-upload"
-                            className="inline-block px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg cursor-pointer"
-                          >
-                            Choisir une image
-                          </label>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Images supplémentaires */}
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Images supplémentaires
-                    </label>
-                    <div className="border-2 border-dashed border-gray-300 rounded-lg p-4">
-                      <div className="grid grid-cols-3 gap-2 mb-3">
-                        {formData.additionalImages.map((img, index) => (
-                          <div key={index} className="relative">
-                            <img
-                              src={getImageUrl(img)}
-                              alt={`Additional ${index}`}
-                              className="w-full h-24 object-cover rounded"
-                            />
-                            <button
-                              type="button"
-                              onClick={() => removeAdditionalImage(index)}
-                              className="absolute -top-2 -right-2 p-1 bg-red-500 text-white rounded-full hover:bg-red-600"
-                            >
-                              <X size={14} />
-                            </button>
-                          </div>
-                        ))}
-                      </div>
-                      <div className="text-center">
-                        <input
-                          type="file"
-                          accept="image/*"
-                          multiple
-                          onChange={handleAdditionalImagesUpload}
-                          disabled={uploading}
-                          className="hidden"
-                          id="additional-images-upload"
-                        />
-                        <label
-                          htmlFor="additional-images-upload"
-                          className="inline-block px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg cursor-pointer"
-                        >
-                          {uploading ? 'Upload en cours...' : 'Ajouter des images'}
+          <aside className="space-y-5 lg:border-l lg:border-ink/10 lg:pl-8">
+            <div className="space-y-3">
+              <p className="adm-eyebrow">Publication</p>
+              <label className="flex items-center gap-2.5 text-sm">
+                <input type="checkbox" checked={formData.published} onChange={set('published')} />
+                Visible sur le site
+              </label>
+              <label className="flex items-center gap-2.5 text-sm">
+                <input type="checkbox" checked={formData.featured} onChange={set('featured')} />
+                Mettre à la une
+              </label>
+            </div>
+            <Field label="Date *">
+              <input type="date" value={formData.date} onChange={set('date')} required className="adm-input" />
+            </Field>
+            <Field label="Photo principale">
+              <div className="relative aspect-[4/3] bg-linen overflow-hidden">
+                {formData.mainImage ? (
+                  <>
+                    <img src={getThumbnailUrl(formData.mainImage)} alt="" className="w-full h-full object-cover" />
+                    <button type="button" onClick={() => setFormData({ ...formData, mainImage: '' })} className="absolute top-1.5 right-1.5 w-7 h-7 inline-flex items-center justify-center bg-white/90 hover:bg-white" aria-label="Retirer la photo principale">
+                      <X size={14} />
+                    </button>
+                  </>
+                ) : (
+                  <label htmlFor="main-image-upload" className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-sm text-muted cursor-pointer hover:text-ink border border-dashed border-ink/25">
+                    <ImagePlus size={22} strokeWidth={1.25} />
+                    {uploading ? 'Envoi…' : 'Ajouter'}
                   </label>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Tags */}
-                <div className="space-y-4">
-                  <div className="flex justify-between items-center">
-                    <h3 className="font-semibold text-lg text-gray-900">Tags</h3>
-                  <button
-                      type="button"
-                      onClick={addTag}
-                      className="btn-secondary text-sm"
-                  >
-                      + Ajouter un tag
-                  </button>
-                  </div>
-                  {formData.tags.map((tag, index) => (
-                    <div key={index} className="flex gap-2">
-                      <input
-                        type="text"
-                        placeholder="Ex: maternité, conseils"
-                        value={tag}
-                        onChange={(e) => updateTag(index, e.target.value)}
-                        className="input-field flex-1"
-                      />
-                  <button
-                    type="button"
-                        onClick={() => removeTag(index)}
-                        className="p-2 text-red-600 hover:bg-red-50 rounded"
-                      >
-                        <Trash2 size={18} />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Boutons */}
-                <div className="flex justify-end gap-3 pt-4 border-t sticky bottom-0 bg-white">
-                  <button type="button" onClick={closeModal} className="btn-secondary">
-                    Annuler
-                  </button>
-                  <button type="submit" className="btn-primary flex items-center gap-2">
-                    <Save size={18} />
-                    {currentArticle ? 'Mettre à jour' : 'Créer'}
-                  </button>
-                </div>
-              </form>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
+                )}
+                <input type="file" accept="image/*" onChange={handleMainImageUpload} disabled={uploading} className="sr-only" id="main-image-upload" />
+              </div>
+            </Field>
+            <Field label="Catégorie *">
+              <input type="text" value={formData.category} onChange={set('category')} required className="adm-input" placeholder="Conseils" />
+            </Field>
+            <Field label="Mots-clés" help="Séparés par des virgules.">
+              <input
+                type="text"
+                value={formData.tags.join(',')}
+                onChange={(e) => setFormData({ ...formData, tags: e.target.value.split(',') })}
+                className="adm-input"
+                placeholder="grossesse, conseils"
+              />
+            </Field>
+            <Field label="Auteur">
+              <input type="text" value={formData.author} onChange={set('author')} className="adm-input" />
+            </Field>
+            <Field label="Adresse de la page *" help={`/blog/${formData.slug || '…'}`}>
+              <input type="text" value={formData.slug} onChange={set('slug')} required className="adm-input" />
+            </Field>
+          </aside>
+        </form>
+      </Modal>
+    </>
   );
 };
 

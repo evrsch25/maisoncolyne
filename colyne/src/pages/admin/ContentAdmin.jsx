@@ -1,27 +1,45 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ArrowDown, ArrowUp, ExternalLink, ImagePlus, Plus, RotateCcw, Save, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpRight, Check, ImagePlus, Plus, RotateCcw, Trash2 } from 'lucide-react';
+import { PageHeader } from '../../components/admin/ui';
 import { useData } from '../../context/DataContext';
 import useContent from '../../hooks/useContent';
-import { uploadAPI, getImageUrl } from '../../utils/api';
+import { uploadAPI, getThumbnailUrl } from '../../utils/api';
 import { CONTENT_PAGES, getPath, setPath } from '../../content/siteContent';
 
+/** Une ligne de formulaire : libellé à gauche sur grand écran, au-dessus sur mobile. */
+const Row = ({ label, children }) => (
+  <div className="grid md:grid-cols-[12rem_1fr] gap-x-8 gap-y-1.5 py-5 first:pt-0 last:pb-0">
+    <div className="text-[13px] font-medium text-ink/80 md:pt-2.5">{label}</div>
+    <div className="min-w-0">{children}</div>
+  </div>
+);
+
 /** Champ texte ou zone de texte ; vide = la valeur par défaut, affichée en grisé. */
-const TextField = ({ field, value, onChange }) => {
+const TextField = ({ field, value, onChange, bare }) => {
   const Tag = field.type === 'textarea' ? 'textarea' : 'input';
-  return (
-    <label className="block">
-      <span className="block text-sm font-medium text-gray-700 mb-1.5">{field.label}</span>
+  const input = (
+    <>
       <Tag
-        className={field.type === 'textarea' ? 'textarea-field' : 'input-field'}
+        className="adm-input"
+        aria-label={field.label}
         rows={field.type === 'textarea' ? field.rows || 3 : undefined}
         placeholder={field.default || ''}
         value={value ?? ''}
         onChange={(e) => onChange(e.target.value)}
       />
-      {field.default && !value && <span className="block mt-1 text-xs text-gray-400">Texte par défaut affiché</span>}
-    </label>
+      {field.default && !value && <p className="adm-help">Vide : le texte grisé s'affiche sur le site.</p>}
+    </>
   );
+  if (bare) {
+    return (
+      <label className="block">
+        <span className="adm-label">{field.label}</span>
+        {input}
+      </label>
+    );
+  }
+  return <Row label={field.label}>{input}</Row>;
 };
 
 /** Photo : aperçu de ce qui s'affiche sur le site, remplacement, retour à la photo par défaut. */
@@ -43,31 +61,30 @@ const ImageField = ({ field, value, shown, onChange }) => {
   };
 
   return (
-    <div>
-      <span className="block text-sm font-medium text-gray-700 mb-1.5">{field.label}</span>
-      <div className="flex items-center gap-4">
-        <div className="w-28 h-28 shrink-0 bg-gray-100 rounded overflow-hidden flex items-center justify-center">
+    <Row label={field.label}>
+      <div className="flex items-end gap-4 sm:gap-5">
+        <div className="w-28 sm:w-36 aspect-[4/5] shrink-0 bg-linen overflow-hidden flex items-center justify-center">
           {shown ? (
-            <img src={`${getImageUrl(shown)}${shown.startsWith('/uploads/') ? '?w=480' : ''}`} alt="" className="w-full h-full object-cover" />
+            <img src={getThumbnailUrl(shown)} alt="" className={`w-full h-full object-cover ${uploading ? 'opacity-40' : ''}`} />
           ) : (
-            <span className="text-xs text-gray-400 text-center px-2">Aucune photo</span>
+            <span className="text-xs text-muted text-center px-3">Aucune photo</span>
           )}
         </div>
-        <div className="space-y-2 text-sm">
-          <label className="btn-secondary inline-flex items-center gap-2 cursor-pointer">
-            <ImagePlus size={16} />
-            {uploading ? 'Envoi…' : shown ? 'Remplacer' : 'Ajouter'}
+        <div className="space-y-3 pb-1">
+          {!value && shown && <p className="adm-eyebrow">Photo par défaut</p>}
+          <label className={`adm-btn-secondary cursor-pointer ${uploading ? 'pointer-events-none opacity-50' : ''}`}>
+            <ImagePlus size={16} strokeWidth={1.5} />
+            {uploading ? 'Envoi…' : shown ? 'Remplacer' : 'Ajouter une photo'}
             <input type="file" accept="image/*" className="sr-only" disabled={uploading} onChange={(e) => upload(e.target.files?.[0])} />
           </label>
           {value && (
-            <button type="button" onClick={() => onChange('')} className="flex items-center gap-1.5 text-gray-500 hover:text-red-600">
-              <RotateCcw size={14} /> {field.media ? 'Revenir à la photo par défaut' : 'Retirer la photo'}
+            <button type="button" onClick={() => onChange('')} className="flex items-center gap-1.5 text-sm text-muted hover:text-ink">
+              <RotateCcw size={14} strokeWidth={1.5} /> {field.media ? 'Revenir à la photo par défaut' : 'Retirer la photo'}
             </button>
           )}
-          {!value && shown && <p className="text-xs text-gray-400">Photo par défaut</p>}
         </div>
       </div>
-    </div>
+    </Row>
   );
 };
 
@@ -82,38 +99,41 @@ const ListField = ({ field, value, onChange }) => {
   };
 
   return (
-    <div className="space-y-3">
-      <span className="block text-sm font-medium text-gray-700">{field.label}</span>
-      {items.length === 0 && <p className="text-sm text-gray-400">Aucune {field.item} pour le moment.</p>}
-      {items.map((item, index) => (
-        <div key={item._id || index} className="border border-gray-200 rounded-lg p-4 space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs uppercase tracking-wide text-gray-400">{field.item} {index + 1}</span>
-            <div className="flex items-center gap-1 text-gray-500">
-              <button type="button" disabled={index === 0} onClick={() => move(index, -1)} className="p-1 disabled:opacity-30" aria-label="Monter">
-                <ArrowUp size={16} />
-              </button>
-              <button type="button" disabled={index === items.length - 1} onClick={() => move(index, 1)} className="p-1 disabled:opacity-30" aria-label="Descendre">
-                <ArrowDown size={16} />
-              </button>
-              <button type="button" onClick={() => onChange(items.filter((_, i) => i !== index))} className="p-1 hover:text-red-600" aria-label="Supprimer">
-                <Trash2 size={16} />
-              </button>
+    <Row label={field.label}>
+      <div className="space-y-3">
+        {items.length === 0 && <p className="text-sm text-muted md:pt-2.5">Aucune {field.item} pour le moment.</p>}
+        {items.map((item, index) => (
+          <div key={item._id || index} className="border border-ink/10 bg-ivory/50 p-4 space-y-4">
+            <div className="flex items-center justify-between -mt-1 -mr-2">
+              <span className="adm-eyebrow">
+                {field.item} {index + 1}
+              </span>
+              <div className="flex items-center">
+                <button type="button" disabled={index === 0} onClick={() => move(index, -1)} className="adm-icon-btn w-8 h-8" aria-label="Monter" title="Monter">
+                  <ArrowUp size={15} strokeWidth={1.5} />
+                </button>
+                <button type="button" disabled={index === items.length - 1} onClick={() => move(index, 1)} className="adm-icon-btn w-8 h-8" aria-label="Descendre" title="Descendre">
+                  <ArrowDown size={15} strokeWidth={1.5} />
+                </button>
+                <button type="button" onClick={() => onChange(items.filter((_, i) => i !== index))} className="adm-icon-btn w-8 h-8 hover:text-accent" aria-label="Supprimer" title="Supprimer">
+                  <Trash2 size={15} strokeWidth={1.5} />
+                </button>
+              </div>
             </div>
+            {field.fields.map((sub) => (
+              <TextField key={sub.key} bare field={sub} value={item[sub.key]} onChange={(v) => update(index, sub.key, v)} />
+            ))}
           </div>
-          {field.fields.map((sub) => (
-            <TextField key={sub.key} field={sub} value={item[sub.key]} onChange={(v) => update(index, sub.key, v)} />
-          ))}
-        </div>
-      ))}
-      <button
-        type="button"
-        onClick={() => onChange([...items, { ...Object.fromEntries(field.fields.map((f) => [f.key, ''])), order: items.length }])}
-        className="btn-secondary text-sm inline-flex items-center gap-2"
-      >
-        <Plus size={16} /> Ajouter une {field.item}
-      </button>
-    </div>
+        ))}
+        <button
+          type="button"
+          onClick={() => onChange([...items, { ...Object.fromEntries(field.fields.map((f) => [f.key, ''])), order: items.length }])}
+          className="adm-btn-secondary"
+        >
+          <Plus size={16} strokeWidth={1.5} /> Ajouter une {field.item}
+        </button>
+      </div>
+    </Row>
   );
 };
 
@@ -151,76 +171,94 @@ const ContentAdmin = () => {
     if (result?.success) setTimeout(() => setStatus(null), 3000);
   };
 
+  const message =
+    status === 'saved'
+      ? 'Modifications enregistrées. Elles sont en ligne.'
+      : status && status !== 'saving'
+        ? status
+        : dirty
+          ? 'Modifications non enregistrées'
+          : 'Tout est enregistré';
+
   return (
-    <div className="space-y-6 pb-24">
-      <div>
-        <h1 className="text-3xl font-display font-bold text-gray-900 mb-1">Contenu du site</h1>
-        <p className="text-gray-500 text-sm">
-          Tous les textes et toutes les photos, page par page. Un champ laissé vide affiche le texte par défaut.
-        </p>
-      </div>
+    <>
+      <PageHeader
+        eyebrow="Le site"
+        title="Contenu du site"
+        description="Les textes et les photos de chaque page. Un champ laissé vide affiche le texte grisé, celui d'origine."
+        actions={
+          page.url && (
+            <a href={page.url} target="_blank" rel="noopener noreferrer" className="adm-btn-secondary">
+              Voir la page <ArrowUpRight size={16} strokeWidth={1.5} />
+            </a>
+          )
+        }
+      >
+        <nav className="mt-8 -mb-8 flex gap-7 overflow-x-auto" aria-label="Pages du site">
+          {CONTENT_PAGES.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => setSearchParams({ page: p.id })}
+              className={p.id === page.id ? 'adm-tab-active' : 'adm-tab'}
+              aria-current={p.id === page.id ? 'page' : undefined}
+            >
+              {p.label}
+            </button>
+          ))}
+        </nav>
+      </PageHeader>
 
-      <nav className="flex flex-wrap gap-2" aria-label="Pages du site">
-        {CONTENT_PAGES.map((p) => (
-          <button
-            key={p.id}
-            type="button"
-            onClick={() => setSearchParams({ page: p.id })}
-            className={`px-4 py-2 rounded-full text-sm border ${
-              p.id === page.id ? 'bg-gray-900 text-white border-gray-900' : 'bg-white text-gray-700 border-gray-200 hover:border-gray-400'
-            }`}
-          >
-            {p.label}
-          </button>
+      <div className="space-y-6">
+        {page.sections.map((section) => (
+          <section key={section.title} className="adm-panel">
+            <div className="px-6 pt-6 pb-5 border-b border-ink/10">
+              <h2 className="adm-h2">{section.title}</h2>
+              {section.help && <p className="mt-1.5 text-sm text-muted max-w-2xl">{section.help}</p>}
+            </div>
+            <div className="px-6 py-6 divide-y divide-ink/[0.07]">
+              {section.fields.map((field) => {
+                const value = getPath(draft, field.path);
+                const onChange = (v) => change(field.path, v);
+                if (field.type === 'image') {
+                  // Aperçu : la photo saisie, sinon celle que le site affiche par défaut
+                  return <ImageField key={field.path} field={field} value={value} shown={value || (field.media ? image(field.path) : '')} onChange={onChange} />;
+                }
+                if (field.type === 'list') return <ListField key={field.path} field={field} value={value} onChange={onChange} />;
+                return <TextField key={field.path} field={field} value={value} onChange={onChange} />;
+              })}
+            </div>
+          </section>
         ))}
-      </nav>
-
-      {page.url && (
-        <a href={page.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm text-gray-600 hover:text-gray-900">
-          <ExternalLink size={14} /> Voir la page sur le site
-        </a>
-      )}
-
-      {page.sections.map((section) => (
-        <section key={section.title} className="bg-white rounded-lg shadow-md p-6 space-y-5">
-          <div>
-            <h2 className="text-xl font-display font-semibold">{section.title}</h2>
-            {section.help && <p className="text-sm text-gray-500 mt-1">{section.help}</p>}
-          </div>
-          {section.fields.map((field) => {
-            const value = getPath(draft, field.path);
-            const onChange = (v) => change(field.path, v);
-            if (field.type === 'image') {
-              // Aperçu : la photo saisie, sinon celle que le site affiche par défaut
-              return <ImageField key={field.path} field={field} value={value} shown={value || (field.media ? image(field.path) : '')} onChange={onChange} />;
-            }
-            if (field.type === 'list') return <ListField key={field.path} field={field} value={value} onChange={onChange} />;
-            return <TextField key={field.path} field={field} value={value} onChange={onChange} />;
-          })}
-        </section>
-      ))}
+      </div>
 
       {/* Barre d'enregistrement, toujours visible */}
-      <div className="fixed bottom-0 inset-x-0 lg:left-64 bg-white border-t border-gray-200 px-6 py-3 flex items-center justify-end gap-4 z-30">
-        <span className="text-sm text-gray-500 mr-auto">
-          {status === 'saved'
-            ? '✓ Modifications enregistrées'
-            : status && status !== 'saving'
-              ? status
-              : dirty
-                ? 'Modifications non enregistrées'
-                : 'Tout est enregistré'}
-        </span>
-        {dirty && (
-          <button type="button" onClick={() => setDraft(config)} className="btn-secondary text-sm">
-            Annuler
+      <div
+        className={`fixed bottom-0 inset-x-0 lg:left-64 z-30 border-t transition-colors ${
+          dirty ? 'bg-ink text-ivory border-ink' : 'bg-white/95 backdrop-blur border-ink/10'
+        }`}
+      >
+        <div className="max-w-6xl mx-auto px-5 sm:px-8 lg:px-12 py-3 flex items-center gap-3">
+          <p className={`text-sm mr-auto flex items-center gap-2 ${dirty ? '' : 'text-muted'}`} role="status">
+            {status === 'saved' && <Check size={16} strokeWidth={1.75} />}
+            {message}
+          </p>
+          {dirty && (
+            <button type="button" onClick={() => setDraft(config)} className="adm-btn text-ivory/70 hover:text-ivory">
+              Annuler
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={save}
+            disabled={!dirty || status === 'saving'}
+            className={dirty ? 'adm-btn bg-ivory text-ink hover:bg-white' : 'adm-btn-primary'}
+          >
+            {status === 'saving' ? 'Enregistrement…' : 'Enregistrer'}
           </button>
-        )}
-        <button type="button" onClick={save} disabled={!dirty || status === 'saving'} className="btn-primary text-sm inline-flex items-center gap-2 disabled:opacity-50">
-          <Save size={16} /> {status === 'saving' ? 'Enregistrement…' : 'Enregistrer'}
-        </button>
+        </div>
       </div>
-    </div>
+    </>
   );
 };
 

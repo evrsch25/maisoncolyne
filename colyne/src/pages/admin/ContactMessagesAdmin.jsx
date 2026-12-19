@@ -1,33 +1,17 @@
 import { useEffect, useState } from 'react';
 import { contactAPI } from '../../utils/api';
-import {
-  Loader2,
-  Filter,
-  MessageCircle,
-  Mail,
-  Phone,
-  Calendar,
-  MapPin,
-  Trash2,
-  CheckCircle,
-  Archive,
-  Eye
-} from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { ArrowLeft, Mail, Phone, Trash2, Check, Archive, Inbox } from 'lucide-react';
+import { PageHeader, EmptyState } from '../../components/admin/ui';
 
-const statusLabels = {
-  nouveau: 'Nouveau',
-  lu: 'Lu',
-  traite: 'Traité',
-  archive: 'Archivé',
-};
+const STATUSES = [
+  ['all', 'Tous'],
+  ['nouveau', 'Non lus'],
+  ['lu', 'Lus'],
+  ['traite', 'Traités'],
+  ['archive', 'Archivés'],
+];
 
-const statusStyles = {
-  nouveau: 'bg-green-100 text-green-800',
-  lu: 'bg-blue-100 text-blue-800',
-  traite: 'bg-amber-100 text-amber-800',
-  archive: 'bg-gray-100 text-gray-600',
-};
+const statusLabels = { nouveau: 'Non lu', lu: 'Lu', traite: 'Traité', archive: 'Archivé' };
 
 const ContactMessagesAdmin = () => {
   const [messages, setMessages] = useState([]);
@@ -38,7 +22,6 @@ const ContactMessagesAdmin = () => {
   const [isProcessing, setIsProcessing] = useState(false);
 
   const loadMessages = async () => {
-    setLoading(true);
     setError(null);
     try {
       const params = filterStatus !== 'all' ? { status: filterStatus } : {};
@@ -113,231 +96,151 @@ const ContactMessagesAdmin = () => {
     }
   };
 
-  const formatDateTime = (date) => {
-    if (!date) return '—';
-    return new Date(date).toLocaleString('fr-FR', {
-      dateStyle: 'long',
-      timeStyle: 'short',
-    });
+  const formatDateTime = (date) =>
+    date ? new Date(date).toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' }) : '—';
+
+  const formatShort = (date) => {
+    if (!date) return '';
+    const d = new Date(date);
+    return d.toDateString() === new Date().toDateString()
+      ? d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+      : d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
   };
 
+  const sel = selectedMessage;
+  const replyHref = sel
+    ? `mailto:${sel.email}?subject=${encodeURIComponent(`Votre demande : ${sel.serviceType || 'Maison Colyne'}`)}&body=${encodeURIComponent(`Bonjour ${sel.firstName},\n\n`)}`
+    : '';
+
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-display font-bold text-gray-900">Messages de contact</h1>
-          <p className="text-gray-600">Consultez et gérez les demandes envoyées depuis le formulaire de contact.</p>
-        </div>
+    <>
+      <PageHeader
+        eyebrow="Boîte de réception"
+        title="Messages"
+        description="Les demandes envoyées depuis le formulaire de contact du site. Un message ouvert passe en « lu »."
+      >
+        <nav className="mt-8 -mb-8 flex gap-7 overflow-x-auto" aria-label="Filtrer les messages">
+          {STATUSES.map(([value, label]) => (
+            <button key={value} type="button" onClick={() => setFilterStatus(value)} className={filterStatus === value ? 'adm-tab-active' : 'adm-tab'}>
+              {label}
+            </button>
+          ))}
+        </nav>
+      </PageHeader>
 
-        <div className="flex items-center gap-3">
-          <Filter size={18} className="text-gray-500" />
-          <select
-            value={filterStatus}
-            onChange={(e) => setFilterStatus(e.target.value)}
-            className="input-field w-48"
-          >
-            <option value="all">Tous les statuts</option>
-            <option value="nouveau">Nouveaux</option>
-            <option value="lu">Lus</option>
-            <option value="traite">Traités</option>
-            <option value="archive">Archivés</option>
-          </select>
-        </div>
-      </div>
+      {error && <p className="adm-alert-error mb-6">{error}</p>}
 
-      {error && (
-        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">
-          {error}
-        </div>
-      )}
-
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-        <div className="xl:col-span-1">
-          <div className="bg-white rounded-lg shadow-md overflow-hidden">
-            <div className="px-4 py-3 border-b border-gray-200 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <MessageCircle size={20} className="text-brown" />
-                <span className="font-semibold text-gray-900">Messages ({messages.length})</span>
-              </div>
-              {loading && <Loader2 size={18} className="animate-spin text-gray-500" />}
-            </div>
-
-            <div className="max-h-[600px] overflow-y-auto divide-y divide-gray-100">
-              {loading ? (
-                <div className="flex items-center justify-center py-12 text-gray-500">
-                  Chargement...
-                </div>
-              ) : messages.length === 0 ? (
-                <div className="py-12 text-center text-gray-500">
-                  Aucun message pour le moment.
-                </div>
-              ) : (
-                messages.map((message) => (
+      {!loading && messages.length === 0 ? (
+        <EmptyState icon={Inbox} title={filterStatus === 'all' ? 'Aucun message pour le moment' : 'Aucun message ici'}>
+          {filterStatus === 'all' && 'Les demandes du formulaire de contact arriveront ici, et par e-mail.'}
+        </EmptyState>
+      ) : (
+        <div className="adm-panel grid grid-cols-1 lg:grid-cols-[22rem_minmax(0,1fr)] min-h-[32rem]">
+          {/* Liste */}
+          <ul className={`min-w-0 divide-y divide-ink/10 lg:border-r border-ink/10 lg:max-h-[75vh] lg:overflow-y-auto ${sel ? 'hidden lg:block' : ''}`}>
+            {loading && <li className="p-6 text-sm text-muted">Chargement…</li>}
+            {messages.map((m) => {
+              const unread = m.status === 'nouveau';
+              const active = sel?._id === m._id;
+              return (
+                <li key={m._id}>
                   <button
-                    key={message._id}
-                    onClick={() => handleSelectMessage(message)}
-                    className={`w-full text-left px-4 py-3 hover:bg-beige-light transition-colors ${
-                      selectedMessage?._id === message._id ? 'bg-beige-light' : ''
-                    }`}
+                    type="button"
+                    onClick={() => handleSelectMessage(m)}
+                    className={`w-full text-left px-5 py-4 flex gap-3 transition-colors ${active ? 'bg-ivory' : 'hover:bg-ivory/60'}`}
                   >
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="font-semibold text-gray-900">
-                        {message.firstName} {message.lastName}
+                    <span className={`mt-2 w-1.5 h-1.5 rounded-full shrink-0 ${unread ? 'bg-accent' : 'bg-transparent'}`} />
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-baseline justify-between gap-3">
+                        <span className={`truncate ${unread ? 'font-medium' : ''}`}>
+                          {m.firstName} {m.lastName}
+                        </span>
+                        <span className="text-xs text-muted shrink-0">{formatShort(m.createdAt)}</span>
                       </span>
-                      <span
-                        className={`text-xs font-medium px-2 py-1 rounded-full ${
-                          statusStyles[message.status] || 'bg-gray-100 text-gray-600'
-                        }`}
-                      >
-                        {statusLabels[message.status] || message.status}
-                      </span>
-                    </div>
-                    <p className="text-sm text-gray-500 mb-1">
-                      {message.email}
-                    </p>
-                    <p className="text-xs text-gray-400">
-                      {formatDateTime(message.createdAt)}
-                    </p>
+                      <span className="block text-sm truncate mt-0.5">{m.serviceType}</span>
+                      <span className="block text-sm text-muted truncate">{m.message}</span>
+                    </span>
                   </button>
-                ))
-              )}
-            </div>
+                </li>
+              );
+            })}
+          </ul>
+
+          {/* Lecture */}
+          <div className={sel ? 'min-w-0' : 'hidden lg:flex items-center justify-center'}>
+            {sel ? (
+              <article className="p-6 sm:p-8">
+                <button type="button" onClick={() => setSelectedMessage(null)} className="lg:hidden inline-flex items-center gap-2 text-sm text-muted hover:text-ink mb-6">
+                  <ArrowLeft size={16} strokeWidth={1.5} /> Tous les messages
+                </button>
+
+                <div className="flex flex-wrap items-start justify-between gap-4 pb-6 border-b border-ink/10">
+                  <div>
+                    <p className="adm-eyebrow mb-2">{sel.serviceType}</p>
+                    <h2 className="adm-h2 text-3xl">
+                      {sel.firstName} {sel.lastName}
+                    </h2>
+                    <p className="text-sm text-muted mt-1">
+                      Reçu le {formatDateTime(sel.createdAt)} · {statusLabels[sel.status] || sel.status}
+                    </p>
+                  </div>
+                  <a href={replyHref} className="adm-btn-primary">
+                    <Mail size={16} strokeWidth={1.5} /> Répondre
+                  </a>
+                </div>
+
+                <dl className="grid sm:grid-cols-3 gap-5 py-6 border-b border-ink/10 text-sm">
+                  <div>
+                    <dt className="adm-eyebrow mb-1">E-mail</dt>
+                    <dd className="break-all">
+                      <a href={`mailto:${sel.email}`} className="hover:underline underline-offset-4">
+                        {sel.email}
+                      </a>
+                    </dd>
+                  </div>
+                  {sel.phone && (
+                    <div>
+                      <dt className="adm-eyebrow mb-1">Téléphone</dt>
+                      <dd>
+                        <a href={`tel:${sel.phone}`} className="inline-flex items-center gap-1.5 hover:underline underline-offset-4">
+                          <Phone size={13} strokeWidth={1.5} /> {sel.phone}
+                        </a>
+                      </dd>
+                    </div>
+                  )}
+                  {sel.preferredDate && (
+                    <div>
+                      <dt className="adm-eyebrow mb-1">Date souhaitée</dt>
+                      <dd>{new Date(sel.preferredDate).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</dd>
+                    </div>
+                  )}
+                </dl>
+
+                <p className="py-8 text-[16px] leading-relaxed whitespace-pre-line max-w-2xl">{sel.message}</p>
+
+                <div className="flex flex-wrap gap-2 pt-6 border-t border-ink/10">
+                  {sel.status !== 'traite' && (
+                    <button type="button" disabled={isProcessing} onClick={() => handleStatusChange(sel._id, 'traite')} className="adm-btn-secondary">
+                      <Check size={16} strokeWidth={1.5} /> Marquer comme traité
+                    </button>
+                  )}
+                  {sel.status !== 'archive' && (
+                    <button type="button" disabled={isProcessing} onClick={() => handleStatusChange(sel._id, 'archive')} className="adm-btn-secondary">
+                      <Archive size={16} strokeWidth={1.5} /> Archiver
+                    </button>
+                  )}
+                  <button type="button" disabled={isProcessing} onClick={() => handleDelete(sel._id)} className="adm-btn-ghost hover:text-accent ml-auto">
+                    <Trash2 size={16} strokeWidth={1.5} /> Supprimer
+                  </button>
+                </div>
+              </article>
+            ) : (
+              <p className="text-sm text-muted p-10 text-center">Choisissez un message pour le lire.</p>
+            )}
           </div>
         </div>
-
-        <div className="xl:col-span-2">
-          <AnimatePresence mode="wait">
-            {selectedMessage ? (
-              <motion.div
-                key={selectedMessage._id}
-                initial={{ opacity: 0, x: 30 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -20 }}
-                className="bg-white rounded-lg shadow-md p-6 space-y-6"
-              >
-                <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
-                  <div>
-                    <h2 className="text-2xl font-display font-bold text-gray-900">
-                      {selectedMessage.firstName} {selectedMessage.lastName}
-                    </h2>
-                    <p className="text-gray-500">
-                      Requête pour : <span className="font-medium text-gray-800">{selectedMessage.serviceType}</span>
-                    </p>
-                    <p className="text-sm text-gray-400">
-                      Reçu le {formatDateTime(selectedMessage.createdAt)}
-                    </p>
-                  </div>
-
-                  <div className="flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      disabled={isProcessing}
-                      onClick={() => handleStatusChange(selectedMessage._id, 'traite')}
-                      className="px-3 py-2 text-sm bg-green-100 text-green-700 rounded hover:bg-green-200 transition-colors flex items-center gap-2 disabled:opacity-50"
-                    >
-                      <CheckCircle size={16} />
-                      Marquer comme traité
-                    </button>
-                    <button
-                      type="button"
-                      disabled={isProcessing}
-                      onClick={() => handleStatusChange(selectedMessage._id, 'archive')}
-                      className="px-3 py-2 text-sm bg-gray-100 text-gray-600 rounded hover:bg-gray-200 transition-colors flex items-center gap-2 disabled:opacity-50"
-                    >
-                      <Archive size={16} />
-                      Archiver
-                    </button>
-                    <button
-                      type="button"
-                      disabled={isProcessing}
-                      onClick={() => handleDelete(selectedMessage._id)}
-                      className="px-3 py-2 text-sm bg-red-100 text-red-600 rounded hover:bg-red-200 transition-colors flex items-center gap-2 disabled:opacity-50"
-                    >
-                      <Trash2 size={16} />
-                      Supprimer
-                    </button>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="flex items-start gap-3">
-                    <Mail size={18} className="text-brown mt-1" />
-                    <div>
-                      <p className="text-xs uppercase tracking-wide text-gray-400">Email</p>
-                      <a href={`mailto:${selectedMessage.email}`} className="text-gray-700 hover:text-brown">
-                        {selectedMessage.email}
-                      </a>
-                    </div>
-                  </div>
-
-                  {selectedMessage.phone && (
-                    <div className="flex items-start gap-3">
-                      <Phone size={18} className="text-brown mt-1" />
-                      <div>
-                        <p className="text-xs uppercase tracking-wide text-gray-400">Téléphone</p>
-                        <a href={`tel:${selectedMessage.phone}`} className="text-gray-700 hover:text-brown">
-                          {selectedMessage.phone}
-                        </a>
-                      </div>
-                    </div>
-                  )}
-
-                  {selectedMessage.preferredDate && (
-                    <div className="flex items-start gap-3">
-                      <Calendar size={18} className="text-brown mt-1" />
-                      <div>
-                        <p className="text-xs uppercase tracking-wide text-gray-400">Date souhaitée</p>
-                        <p className="text-gray-700">
-                          {new Date(selectedMessage.preferredDate).toLocaleDateString('fr-FR', {
-                            year: 'numeric',
-                            month: 'long',
-                            day: 'numeric',
-                          })}
-                        </p>
-                      </div>
-                    </div>
-                  )}
-
-                  <div className="flex items-start gap-3">
-                    <MapPin size={18} className="text-brown mt-1" />
-                    <div>
-                      <p className="text-xs uppercase tracking-wide text-gray-400">Statut</p>
-                      <span
-                        className={`inline-flex items-center gap-1 text-sm font-medium px-2 py-1 rounded-full ${
-                          statusStyles[selectedMessage.status] || 'bg-gray-100 text-gray-600'
-                        }`}
-                      >
-                        <Eye size={14} />
-                        {statusLabels[selectedMessage.status] || selectedMessage.status}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="bg-beige-light rounded-lg p-6">
-                  <h3 className="text-lg font-display font-semibold text-brown-dark mb-3">
-                    Message
-                  </h3>
-                  <p className="text-gray-700 whitespace-pre-line leading-relaxed">
-                    {selectedMessage.message}
-                  </p>
-                </div>
-              </motion.div>
-            ) : (
-              <motion.div
-                key="empty"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                className="bg-white rounded-lg shadow-md p-12 text-center text-gray-500"
-              >
-                <MessageCircle size={40} className="mx-auto text-gray-300 mb-4" />
-                Sélectionnez un message dans la liste pour afficher les détails.
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-      </div>
-    </div>
+      )}
+    </>
   );
 };
 

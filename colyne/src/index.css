@@ -140,6 +140,136 @@
   }
 }
 
+/*
+  Administration. Palette fixe : les couleurs choisies dans « Apparence » s'appliquent
+  au site, jamais à l'admin, qui reste lisible quoi qu'il arrive.
+*/
+.admin {
+  --color-ivory: #F7F3EA;
+  --color-linen: #E8E0D2;
+  --color-ink: #11100E;
+  --color-muted: #6A6259;
+  --color-accent: #6B1724;
+  --rgb-ivory: 247 243 234;
+  --rgb-linen: 232 224 210;
+  --rgb-ink: 17 16 14;
+  --rgb-muted: 106 98 89;
+  --rgb-accent: 107 23 36;
+  background-color: var(--color-ivory);
+  color: var(--color-ink);
+  font-size: 15px;
+}
+
+@layer components {
+  .adm-eyebrow {
+    @apply font-sans text-[11px] uppercase tracking-editorial text-muted;
+  }
+  .adm-title {
+    @apply font-display text-[2.5rem] sm:text-5xl leading-[1.05];
+    font-variation-settings: 'opsz' 40;
+    letter-spacing: -0.02em;
+  }
+  .adm-h2 {
+    @apply font-display text-2xl leading-tight;
+    font-variation-settings: 'opsz' 28;
+  }
+  .adm-h3 {
+    @apply font-display text-lg leading-snug;
+  }
+
+  .adm-panel {
+    @apply bg-white border border-ink/10;
+  }
+
+  .adm-btn {
+    @apply inline-flex items-center justify-center gap-2 h-10 px-4 text-sm whitespace-nowrap
+      border border-transparent transition-colors duration-200
+      disabled:opacity-40 disabled:cursor-not-allowed;
+  }
+  .adm-btn-primary {
+    @apply adm-btn bg-ink text-ivory hover:bg-accent;
+  }
+  .adm-btn-secondary {
+    @apply adm-btn bg-white border-ink/20 text-ink hover:border-ink;
+  }
+  .adm-btn-ghost {
+    @apply adm-btn text-ink/70 hover:text-ink hover:bg-ink/5;
+  }
+  .adm-btn-danger {
+    @apply adm-btn bg-white border-accent/30 text-accent hover:bg-accent hover:text-ivory hover:border-accent;
+  }
+  .adm-btn-sm {
+    @apply h-8 px-3 text-[13px];
+  }
+  .adm-icon-btn {
+    @apply inline-flex items-center justify-center w-9 h-9 shrink-0 text-ink/60
+      hover:text-ink hover:bg-ink/5 transition-colors disabled:opacity-30;
+  }
+
+  .adm-label {
+    @apply block text-[13px] font-medium text-ink/80 mb-1.5;
+  }
+  .adm-help {
+    @apply text-xs text-muted mt-1.5;
+  }
+  .adm-input {
+    @apply block w-full bg-white border border-ink/15 px-3.5 py-2.5 text-[15px] text-ink
+      rounded-none transition-colors placeholder:text-ink/35
+      focus:outline-none focus:border-ink;
+  }
+  .adm-input:focus {
+    box-shadow: 0 0 0 3px rgb(var(--rgb-ink) / 0.07);
+  }
+  textarea.adm-input {
+    @apply leading-relaxed resize-y;
+  }
+
+  .adm-badge {
+    @apply inline-flex items-center gap-1 px-2 py-0.5 text-[11px] uppercase tracking-wider whitespace-nowrap
+      border border-ink/15 text-ink/70 bg-white;
+  }
+  .adm-badge-dark {
+    @apply adm-badge border-ink bg-ink text-ivory;
+  }
+  .adm-badge-accent {
+    @apply adm-badge border-accent/30 text-accent;
+  }
+
+  .adm-tab {
+    @apply relative pb-2 text-sm text-ink/55 hover:text-ink transition-colors whitespace-nowrap;
+  }
+  .adm-tab-active {
+    @apply adm-tab text-ink after:absolute after:left-0 after:right-0 after:-bottom-px after:h-px after:bg-ink;
+  }
+
+  .adm-alert {
+    @apply border-l-2 px-4 py-3 text-sm bg-white;
+  }
+  .adm-alert-error {
+    @apply adm-alert border-accent text-accent;
+  }
+  .adm-alert-success {
+    @apply adm-alert border-[#4F6B4A] text-[#3E5639];
+  }
+
+  /* Les champs et boutons du site gardent leur style public ; dans l'admin, version compacte. */
+  .admin .input-field,
+  .admin .textarea-field {
+    @apply adm-input;
+  }
+  .admin .btn-primary {
+    @apply adm-btn-primary px-4 py-0 text-sm;
+  }
+  .admin .btn-secondary,
+  .admin .btn-outline {
+    @apply adm-btn-secondary px-4 py-0 text-sm;
+  }
+  .admin input[type='checkbox'] {
+    @apply w-4 h-4 rounded-none border-ink/30 text-ink focus:ring-ink/20;
+    accent-color: var(--color-ink);
+  }
+}
+
 @layer utilities {
   .opsz-small {
     font-variation-settings: 'opsz' 13;

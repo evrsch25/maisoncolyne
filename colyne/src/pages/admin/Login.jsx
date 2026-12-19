@@ -1,148 +1,113 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { motion } from 'framer-motion';
-import { LogIn, AlertCircle } from 'lucide-react';
+import useContent from '../../hooks/useContent';
+import usePageTitle from '../../hooks/usePageTitle';
+import { getImageSources } from '../../utils/api';
 
 const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  
-  const { login, isAuthenticated } = useAuth();
-  const navigate = useNavigate();
 
-  // Si déjà authentifié, rediriger vers le dashboard
-  if (isAuthenticated) {
-    navigate('/admin', { replace: true });
-  }
+  const { login, isAuthenticated } = useAuth();
+  const { image } = useContent();
+  const navigate = useNavigate();
+  usePageTitle('Administration', { noIndex: true });
+
+  useEffect(() => {
+    if (isAuthenticated) navigate('/admin', { replace: true });
+  }, [isAuthenticated, navigate]);
+
+  const photo = image('images.homeCover') || image('home.duoBlocks.0.image');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
     setIsLoading(true);
-
     try {
       const result = await login(email, password);
-      
       if (result.success) {
         navigate('/admin', { replace: true });
-      } else {
-        setError(result.message || 'Identifiants incorrects');
-        setIsLoading(false);
+        return;
       }
-    } catch (error) {
-      setError('Erreur de connexion au serveur');
-      setIsLoading(false);
+      setError(result.message || 'E-mail ou mot de passe incorrect.');
+    } catch {
+      setError('Le serveur ne répond pas. Réessayez dans un instant.');
     }
+    setIsLoading(false);
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-beige-light to-beige flex items-center justify-center px-4 py-12">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        className="max-w-md w-full"
-      >
-        {/* Logo / Title */}
-        <div className="text-center mb-8">
-          <h1 className="text-4xl font-display font-bold text-brown-dark mb-2">
-            Colyne Photographe
-          </h1>
-          <p className="text-gray-600">Administration</p>
-        </div>
+    <div className="admin min-h-screen grid lg:grid-cols-2">
+      <div className="hidden lg:block relative bg-linen overflow-hidden">
+        {photo && <img {...getImageSources(photo)} sizes="50vw" alt="" className="absolute inset-0 w-full h-full object-cover" />}
+        <div className="absolute inset-0 bg-gradient-to-t from-ink/60 via-transparent to-transparent" />
+        <p className="absolute left-10 right-10 bottom-10 font-display text-3xl leading-tight text-ivory">
+          Des images qui racontent.
+        </p>
+      </div>
 
-        {/* Login Card */}
-        <div className="bg-white rounded-2xl shadow-2xl p-8 md:p-10">
-          <div className="flex items-center justify-center mb-8">
-            <div className="bg-brown p-4 rounded-full">
-              <LogIn size={32} className="text-white" />
-            </div>
+      <div className="flex flex-col px-6 sm:px-12 py-10">
+        <a href="/" className="inline-flex items-center gap-2 text-sm text-muted hover:text-ink transition-colors self-start">
+          <ArrowLeft size={16} strokeWidth={1.5} />
+          Retour au site
+        </a>
+
+        <div className="flex-1 flex items-center">
+          <div className="w-full max-w-sm mx-auto py-12">
+            <p className="masthead text-[2.4rem]">Maison Colyne</p>
+            <p className="adm-eyebrow mt-3 mb-12">Administration</p>
+
+            <h1 className="adm-h2 mb-8">Connexion</h1>
+
+            {error && (
+              <p className="adm-alert-error mb-6" role="alert">
+                {error}
+              </p>
+            )}
+
+            <form onSubmit={handleSubmit} className="space-y-5">
+              <div>
+                <label htmlFor="email" className="adm-label">
+                  E-mail
+                </label>
+                <input
+                  type="email"
+                  id="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  className="adm-input"
+                  autoComplete="email"
+                  autoFocus
+                />
+              </div>
+              <div>
+                <label htmlFor="password" className="adm-label">
+                  Mot de passe
+                </label>
+                <input
+                  type="password"
+                  id="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  className="adm-input"
+                  autoComplete="current-password"
+                />
+              </div>
+              <button type="submit" disabled={isLoading} className="adm-btn-primary w-full h-12 mt-3">
+                {isLoading ? 'Connexion…' : 'Se connecter'}
+              </button>
+            </form>
           </div>
-
-          <h2 className="text-2xl font-display font-semibold text-center text-gray-900 mb-8">
-            Connexion
-          </h2>
-
-          {error && (
-            <motion.div
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="mb-6 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg flex items-start space-x-2"
-            >
-              <AlertCircle size={20} className="flex-shrink-0 mt-0.5" />
-              <p className="text-sm">{error}</p>
-            </motion.div>
-          )}
-
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div>
-              <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
-                Email
-              </label>
-              <input
-                type="email"
-                id="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                className="input-field"
-                placeholder="admin@colynephotographe.fr"
-                autoComplete="email"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
-                Mot de passe
-              </label>
-              <input
-                type="password"
-                id="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                className="input-field"
-                placeholder="••••••••"
-                autoComplete="current-password"
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="w-full btn-primary flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {isLoading ? (
-                <>
-                  <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white" />
-                  <span>Connexion...</span>
-                </>
-              ) : (
-                <>
-                  <LogIn size={20} />
-                  <span>Se connecter</span>
-                </>
-              )}
-            </button>
-          </form>
         </div>
-
-        {/* Back to site */}
-        <div className="text-center mt-6">
-          <a
-            href="/"
-            className="text-brown hover:text-brown-dark transition-colors text-sm"
-          >
-            ← Retour au site
-          </a>
-        </div>
-      </motion.div>
+      </div>
     </div>
   );
 };
 
 export default Login;
-
