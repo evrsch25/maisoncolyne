@@ -176,7 +176,8 @@ const PortfolioAdmin = () => {
       'bebe': 'Bébé',
       'grossesse': 'Grossesse',
       'famille': 'Famille',
-      'portrait-feminin': 'Portrait féminin'
+      'portrait-feminin': 'Portrait féminin',
+      'mariage': 'Mariage'
     };
     return labels[cat] || cat;
   };

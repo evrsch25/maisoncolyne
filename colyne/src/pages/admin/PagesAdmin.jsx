@@ -37,6 +37,7 @@ const PagesAdmin = () => {
               { title: '', text: '', image: '', order: 1 },
             ],
     },
+    giftCard: { title: '', text: '', image: '', ...(cfg?.giftCard || {}) },
     awards: Array.isArray(cfg?.awards) ? cfg.awards : [],
     theme: { ...THEME_DEFAULTS, ...(cfg?.theme || {}) },
     faq: Array.isArray(cfg?.faq) ? cfg.faq : [],
@@ -79,6 +80,17 @@ const PagesAdmin = () => {
           return { ...prev, home: { ...prev.home, duoBlocks } };
         });
       }
+    } catch (err) {
+      console.error(err);
+      alert('Erreur upload image');
+    }
+  };
+
+  const uploadGiftImage = async (file) => {
+    if (!file) return;
+    try {
+      const res = await uploadAPI.uploadSingle(file);
+      if (res.success) handleChange('giftCard', 'image', res.data.url);
     } catch (err) {
       console.error(err);
       alert('Erreur upload image');
@@ -199,6 +211,39 @@ const PagesAdmin = () => {
               </div>
             </div>
           ))}
+        </div>
+
+        {/* Cartes cadeaux */}
+        <div className="bg-white rounded-lg shadow-md p-6 space-y-4">
+          <h2 className="text-xl font-display font-semibold">Séances — Cartes cadeaux</h2>
+          <p className="text-sm text-gray-500">
+            Section en bas de la page Séances, aussi accessible depuis le pied de page. Le bouton ouvre le
+            formulaire de contact avec « Carte cadeau » déjà choisi. Laissez vide pour garder le texte par défaut.
+          </p>
+          <input
+            className="input-field"
+            placeholder="Cartes cadeaux"
+            value={formData.giftCard?.title || ''}
+            onChange={(e) => handleChange('giftCard', 'title', e.target.value)}
+          />
+          <textarea
+            className="textarea-field"
+            rows={4}
+            placeholder="Offrez une séance photo à quelqu'un qui compte pour vous…"
+            value={formData.giftCard?.text || ''}
+            onChange={(e) => handleChange('giftCard', 'text', e.target.value)}
+          />
+          <div className="flex items-center gap-4">
+            {formData.giftCard?.image && (
+              <>
+                <img src={getImageUrl(formData.giftCard.image)} alt="" className="h-20 w-16 object-cover" />
+                <button type="button" className="text-sm text-red-600" onClick={() => handleChange('giftCard', 'image', '')}>
+                  Retirer la photo
+                </button>
+              </>
+            )}
+            <input type="file" accept="image/*" onChange={(e) => uploadGiftImage(e.target.files?.[0])} className="text-sm" />
+          </div>
         </div>
 
         {/* Récompenses */}

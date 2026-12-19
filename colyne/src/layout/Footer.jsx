@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useData } from '../context/DataContext';
-import { byEditorialOrder } from '../utils/prestations';
+import { byEditorialOrder, shortTitle } from '../utils/prestations';
 
 const Footer = () => {
   const { prestations, config } = useData();
@@ -21,9 +21,12 @@ const Footer = () => {
         <ul className="md:col-span-3 space-y-1">
           {byEditorialOrder(prestations).map((p) => (
             <li key={p.slug}>
-              <Link to={`/prestation/${p.slug}`} className="hover:underline underline-offset-4">{p.title}</Link>
+              <Link to={`/prestation/${p.slug}`} className="hover:underline underline-offset-4">{shortTitle(p.title)}</Link>
             </li>
           ))}
+          <li>
+            <Link to="/prestations#cartes-cadeaux" className="hover:underline underline-offset-4">Cartes cadeaux</Link>
+          </li>
         </ul>
 
         <address className="md:col-span-4 not-italic space-y-4">

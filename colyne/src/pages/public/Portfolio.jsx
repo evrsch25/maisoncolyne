@@ -13,6 +13,7 @@ const FILTERS = [
   { value: 'nouveau-ne', label: 'Nouveau-né' },
   { value: 'bebe', label: 'Bébé' },
   { value: 'famille', label: 'Famille' },
+  { value: 'mariage', label: 'Mariage' },
 ];
 
 /** Les photos primées d'abord, puis les catégories en alternance pour n'en reléguer aucune. */
@@ -27,7 +28,7 @@ const editorialOrder = (photos) => {
 
 const Portfolio = () => {
   usePageTitle('Portfolio', {
-    description: 'Portfolio de Maison Colyne : portraits féminins, grossesse, nouveau-nés, bébés et familles, dont plusieurs photographies primées.'
+    description: 'Portfolio de Maison Colyne : portraits féminins, grossesse, nouveau-nés, bébés, familles et mariages, dont plusieurs photographies primées.'
   });
   const { photos, loading, error } = usePortfolio();
   const [filter, setFilter] = useState('all');
@@ -43,7 +44,10 @@ const Portfolio = () => {
       <h1 className="headline gutter pt-12 md:pt-20 pb-8 md:pb-12">Portfolio</h1>
 
       <div className="gutter pb-8 flex flex-wrap gap-x-6 gap-y-1" role="group" aria-label="Filtrer les photographies">
-        {FILTERS.map(({ value, label }) => (
+        {/* Une rubrique sans photo (ex. Mariage avant le premier ajout) n'est pas proposée. */}
+        {FILTERS.filter(({ value }) => loading || value === 'all' || photos.some((p) =>
+          value === 'primees' ? p.titree : p.category === value
+        )).map(({ value, label }) => (
           <button
             key={value}
             type="button"

@@ -50,6 +50,12 @@ const prestationSchema = new mongoose.Schema({
     type: String,
     required: [true, 'Le lieu est requis']
   },
+  // Titre de la liste « ce qui est compris » (par défaut : « Toujours compris »)
+  includedTitle: {
+    type: String,
+    trim: true,
+    default: ''
+  },
   included: [{
     type: String
   }],

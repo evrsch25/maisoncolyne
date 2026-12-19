@@ -22,6 +22,7 @@ const PrestationsAdmin = () => {
     basePrice: '',
     priceDetails: [],
     location: '',
+    includedTitle: '',
     included: [],
     featured: false,
     mainImage: '',
@@ -133,6 +134,7 @@ const PrestationsAdmin = () => {
         basePrice: prestation.basePrice,
         priceDetails: transformPriceDetails(prestation.priceDetails),
         location: prestation.location,
+        includedTitle: prestation.includedTitle || '',
         included: prestation.included || [],
         featured: prestation.featured,
         mainImage: prestation.mainImage || '',
@@ -148,6 +150,7 @@ const PrestationsAdmin = () => {
         basePrice: '',
         priceDetails: [],
         location: '',
+        includedTitle: '',
         included: [],
         featured: false,
         mainImage: '',
@@ -620,6 +623,18 @@ const PrestationsAdmin = () => {
                     >
                       + Ajouter un élément
                     </button>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Titre de la liste sur le site
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="Toujours compris"
+                      value={formData.includedTitle}
+                      onChange={(e) => setFormData({ ...formData, includedTitle: e.target.value })}
+                      className="input-field"
+                    />
                   </div>
                   {formData.included.map((item, index) => (
                     <div key={index} className="flex gap-2">

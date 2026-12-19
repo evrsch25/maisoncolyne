@@ -85,7 +85,7 @@ const PrestationDetail = () => {
 
           {included.length > 0 && (
             <div className="border-t border-ink/25 pt-8 md:pt-10 grid md:grid-cols-12 gap-3 md:gap-8">
-              <h3 className="md:col-span-4 text-3xl md:text-4xl leading-tight">Toujours compris</h3>
+              <h3 className="md:col-span-4 text-3xl md:text-4xl leading-tight">{prestation.includedTitle || 'Toujours compris'}</h3>
               <ul className="md:col-span-8 md:columns-2 gap-8 leading-relaxed">
                 {included.map((item) => (
                   <li key={item} className="break-inside-avoid mb-3">{item}</li>
@@ -100,7 +100,7 @@ const PrestationDetail = () => {
         <div className="grid lg:grid-cols-12 gap-10">
           <h2 className="title lg:col-span-5">Réserver</h2>
           <div className="lg:col-span-7">
-            <ContactForm />
+            <ContactForm key={prestation.slug} defaultType={prestation.title} />
           </div>
         </div>
       </section>

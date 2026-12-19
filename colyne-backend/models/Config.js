@@ -44,6 +44,12 @@ const configSchema = new mongoose.Schema({
       order: { type: Number, default: 0 }
     }]
   },
+  // Section « Cartes cadeaux » de la page Séances
+  giftCard: {
+    title: { type: String, default: '' },
+    text: { type: String, default: '' },
+    image: { type: String, default: '' }
+  },
   awards: [{
     title: { type: String, required: true },
     year: { type: String, default: '' },

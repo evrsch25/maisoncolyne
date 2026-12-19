@@ -8,7 +8,7 @@ const portfolioSchema = new mongoose.Schema({
   category: {
     type: String,
     required: [true, 'La catégorie est requise'],
-    enum: ['nouveau-ne', 'bebe', 'grossesse', 'famille', 'portrait-feminin'],
+    enum: ['nouveau-ne', 'bebe', 'grossesse', 'famille', 'portrait-feminin', 'mariage'],
     trim: true
   },
   title: {

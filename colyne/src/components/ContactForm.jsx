@@ -1,15 +1,29 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { AlertTriangle } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { contactAPI } from '../utils/api';
+import { useData } from '../context/DataContext';
+import { byEditorialOrder, shortTitle, GIFT_CARD } from '../utils/prestations';
 
-const ContactForm = () => {
+const OTHER = 'Autre';
+
+/**
+ * defaultType : type de demande présélectionné (ex. la séance de la page en cours).
+ * Sinon, le paramètre ?type= de l'adresse (ex. /contact?type=Carte%20cadeau).
+ */
+const ContactForm = ({ defaultType = '' }) => {
+  const { prestations } = useData();
+  const [searchParams] = useSearchParams();
+  // Les choix suivent les séances de l'admin : une séance ajoutée apparaît ici aussi.
+  const options = [...byEditorialOrder(prestations).map((p) => p.title), GIFT_CARD, OTHER];
+
   const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
     email: '',
     phone: '',
-    serviceType: '',
+    serviceType: defaultType || searchParams.get('type') || '',
     message: '',
     preferredDate: '',
   });
@@ -41,7 +55,7 @@ const ContactForm = () => {
           lastName: '',
           email: '',
           phone: '',
-          serviceType: '',
+          serviceType: defaultType,
           message: '',
           preferredDate: '',
         });
@@ -142,7 +156,7 @@ const ContactForm = () => {
 
       <div>
         <label htmlFor="serviceType" className="block text-sm text-muted">
-          Type de séance *
+          Votre demande *
         </label>
         <select
           id="serviceType"
@@ -152,14 +166,11 @@ const ContactForm = () => {
           required
           className="input-field"
         >
-          <option value="">Sélectionnez un type de séance</option>
-          <option value="grossesse">Séance Grossesse</option>
-          <option value="nouveau-ne">Nouveau-né</option>
-          <option value="famille">Portrait Famille</option>
-          <option value="couple">Séance Couple</option>
-          <option value="mariage">Mariage</option>
-          <option value="portrait">Portrait Individuel</option>
-          <option value="autre">Autre</option>
+          <option value="">Sélectionnez une séance ou une carte cadeau</option>
+          {/* Une valeur venue de l'adresse mais absente de la liste reste sélectionnable. */}
+          {[...options, ...(formData.serviceType && !options.includes(formData.serviceType) ? [formData.serviceType] : [])].map((value) => (
+            <option key={value} value={value}>{shortTitle(value)}</option>
+          ))}
         </select>
       </div>
 

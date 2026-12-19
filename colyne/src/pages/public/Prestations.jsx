@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useData } from '../../context/DataContext';
 import usePageTitle from '../../hooks/usePageTitle';
-import { byEditorialOrder, shortTitle } from '../../utils/prestations';
+import { byEditorialOrder, shortTitle, GIFT_CARD } from '../../utils/prestations';
 import Photo from '../../components/Photo';
 
 // Une page de droite, une page de gauche : la grande image change de côté à chaque double page.
@@ -11,7 +11,8 @@ const Prestations = () => {
   usePageTitle('Séances', {
     description: 'Les séances photo Maison Colyne en Dordogne : grossesse, naissance, bébé et enfant, famille, portrait féminin. Déroulé, tarifs et réservation.'
   });
-  const { prestations } = useData();
+  const { prestations, config } = useData();
+  const gift = config?.giftCard || {};
 
   return (
     <div className="animate-fade-in">
@@ -39,6 +40,25 @@ const Prestations = () => {
       <div className="gutter py-24 md:py-36 text-center">
         <Link to="/contact" className="btn-primary">Réserver une séance</Link>
       </div>
+
+      {/* Textes et photo modifiables dans l'admin : Pages > Cartes cadeaux */}
+      <section id="cartes-cadeaux" className="bg-linen scroll-mt-20 md:grid md:grid-cols-12">
+        {gift.image && (
+          <div className="md:col-span-5 h-[110vw] md:h-auto md:min-h-[36rem] overflow-hidden">
+            <Photo src={gift.image} alt="" sizes="(min-width: 768px) 42vw, 100vw" className="w-full h-full object-cover" />
+          </div>
+        )}
+        <div className={`gutter py-20 md:py-32 ${gift.image ? 'md:col-span-7' : 'md:col-span-12'}`}>
+          <h2 className="title">{gift.title || 'Cartes cadeaux'}</h2>
+          <p className="mt-8 text-lg leading-relaxed whitespace-pre-line max-w-xl">
+            {gift.text ||
+              "Offrez une séance photo à quelqu'un qui compte pour vous. Écrivez-moi pour composer la carte cadeau ensemble."}
+          </p>
+          <Link to={`/contact?type=${encodeURIComponent(GIFT_CARD)}`} className="btn-primary mt-10">
+            Demander une carte cadeau
+          </Link>
+        </div>
+      </section>
     </div>
   );
 };

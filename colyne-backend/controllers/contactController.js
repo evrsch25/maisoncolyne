@@ -83,7 +83,7 @@ exports.sendContactMessage = async (req, res, next) => {
       html: `
         <h2>Merci pour votre message !</h2>
         <p>Bonjour ${firstName},</p>
-        <p>J'ai bien reçu votre demande concernant une <strong>${serviceType}</strong>.</p>
+        <p>J'ai bien reçu votre demande (<strong>${serviceType}</strong>).</p>
         <p>Je vous répondrai dans les plus brefs délais, généralement sous 24-48h.</p>
         <p>À très bientôt,</p>
         <p><strong>Colyne</strong><br>

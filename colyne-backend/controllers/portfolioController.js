@@ -130,7 +130,7 @@ exports.deletePortfolioItem = async (req, res, next) => {
 // @access  Public
 exports.getCategories = async (req, res, next) => {
   try {
-    const categories = ['nouveau-ne', 'bebe', 'grossesse', 'famille', 'portrait-feminin'];
+    const categories = ['nouveau-ne', 'bebe', 'grossesse', 'famille', 'portrait-feminin', 'mariage'];
     
     res.status(200).json({
       success: true,

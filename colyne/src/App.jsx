@@ -39,11 +39,24 @@ const PagesLegalesAdmin = lazy(() => import('./pages/admin/PagesLegalesAdmin'));
 const ActualitesAdmin = lazy(() => import('./pages/admin/ActualitesAdmin'));
 
 const ScrollToTop = () => {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
 
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [pathname]);
+    if (!hash) {
+      window.scrollTo(0, 0);
+      return undefined;
+    }
+    // La section visée peut n'exister qu'après le chargement de la page : on la guette un instant.
+    let tries = 0;
+    const timer = setInterval(() => {
+      const target = document.getElementById(decodeURIComponent(hash.slice(1)));
+      if (target || ++tries > 40) {
+        clearInterval(timer);
+        target?.scrollIntoView();
+      }
+    }, 50);
+    return () => clearInterval(timer);
+  }, [pathname, hash]);
 
   return null;
 };

@@ -130,8 +130,32 @@ const Sommaire = ({ prestations }) => {
   );
 };
 
+/** Témoignages actifs de l'admin : mis en avant d'abord, puis dans l'ordre choisi. */
+const Temoignages = ({ items }) => {
+  const sorted = [...items].sort(
+    (a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || (a.order || 0) - (b.order || 0)
+  );
+  return (
+    <section className="gutter py-20 md:py-32 border-t border-ink/15">
+      <h2 className="title mb-12 md:mb-16">Témoignages</h2>
+      <div className="grid md:grid-cols-3 gap-x-10 gap-y-14">
+        {sorted.map((t) => (
+          <figure key={t._id} className="flex flex-col">
+            <blockquote className="font-display text-2xl leading-snug text-balance">
+              « {t.text.trim()} »
+            </blockquote>
+            <figcaption className="mt-6 caption text-muted">
+              {[t.author, t.service].filter(Boolean).join(', ')}
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+  );
+};
+
 const Home = () => {
-  const { prestations, config, loading: dataLoading } = useData();
+  const { prestations, config, testimonials, loading: dataLoading } = useData();
   const { photos, loading } = usePortfolio();
   const [media, setMedia] = useState(null);
 
@@ -195,6 +219,8 @@ const Home = () => {
       </section>
 
       <Sommaire prestations={byEditorialOrder(prestations)} />
+
+      {testimonials.length > 0 && <Temoignages items={testimonials} />}
 
       <section className="bg-linen gutter py-24 md:py-40 text-center">
         <p className="headline">L’exigence du regard.</p>

@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import Photo from './Photo';
 
-const ratioOf = (photo) => photo.ratio || 2 / 3;
+const DEFAULT_RATIO = 2 / 3;
 
 /** Répartit les photos en rangées équilibrées, sans jamais en recadrer une. */
-const toRows = (photos, target) => {
+const toRows = (photos, target, ratioOf) => {
   const total = photos.reduce((sum, p) => sum + ratioOf(p), 0);
   const ideal = total / Math.max(1, Math.round(total / target));
   const rows = [];
@@ -43,10 +43,19 @@ const useIsWide = () => {
 const PhotoRows = ({ photos, target = 3, mobileTarget = 1.4, onOpen, caption, className = 'gap-2' }) => {
   const wide = useIsWide();
   const goal = wide ? target : mobileTarget;
+  // Formats mesurés au chargement, pour les photos dont l'API ne donne pas le ratio :
+  // portrait comme paysage s'affichent alors entiers, sans recadrage.
+  const [measured, setMeasured] = useState({});
+  const ratioOf = (photo) => photo.ratio || measured[photo._id] || DEFAULT_RATIO;
+  const remember = (photo) =>
+    photo.ratio
+      ? undefined
+      : (ratio) =>
+          setMeasured((prev) => (Math.abs((prev[photo._id] || 0) - ratio) < 0.01 ? prev : { ...prev, [photo._id]: ratio }));
 
   return (
     <div className={`flex flex-col ${className}`}>
-      {toRows(photos, goal).map(({ row, width }) => {
+      {toRows(photos, goal, ratioOf).map(({ row, width }) => {
         const missing = wide ? goal * 0.5 - width : 0;
         return (
           <div key={row[0]._id} className={`flex ${className}`}>
@@ -58,6 +67,7 @@ const PhotoRows = ({ photos, target = 3, mobileTarget = 1.4, onOpen, caption, cl
                     alt={photo.title || ''}
                     sizes={`${Math.ceil((ratioOf(photo) / Math.max(width, goal * 0.5)) * 100)}vw`}
                     className="w-full h-full object-cover"
+                    onRatio={remember(photo)}
                   />
                 </span>
               );

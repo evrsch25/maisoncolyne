@@ -1,3 +1,6 @@
+// Type de demande du formulaire de contact pour une carte cadeau
+export const GIFT_CARD = 'Carte cadeau';
+
 export const shortTitle = (title = '') => title.replace(/^Séance\s+/i, '');
 
 // Ordre de présentation sur le site ; une séance inconnue passe à la fin.
