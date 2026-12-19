@@ -4,12 +4,17 @@
   "installCommand": "cd colyne && npm ci --include=dev",
   "buildCommand": "cd colyne && npm run build",
   "outputDirectory": "colyne/dist",
-  "headers": [
-    { "source": "/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] }
-  ],
-  "rewrites": [
-    { "source": "/api/:path*", "destination": "https://maisoncolyne.fr/api/:path*" },
-    { "source": "/uploads/:path*", "destination": "https://maisoncolyne.fr/uploads/:path*" },
-    { "source": "/(.*)", "destination": "/index.html" }
+  "routes": [
+    { "src": "/(.*)", "headers": { "X-Robots-Tag": "noindex, nofollow" }, "continue": true },
+    {
+      "src": "/api/(.*)",
+      "methods": ["POST", "PUT", "PATCH", "DELETE"],
+      "status": 403,
+      "headers": { "Cache-Control": "no-store" }
+    },
+    { "src": "/api/(.*)", "dest": "https://maisoncolyne.fr/api/$1" },
+    { "src": "/uploads/(.*)", "dest": "https://maisoncolyne.fr/uploads/$1" },
+    { "handle": "filesystem" },
+    { "src": "/(.*)", "dest": "/index.html" }
   ]
 }
