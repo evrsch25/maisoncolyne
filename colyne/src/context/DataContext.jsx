@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect } from 'react';
-import { prestationsAPI, blogAPI, configAPI, testimonialsAPI } from '../utils/api';
+import { prestationsAPI, blogAPI, configAPI, testimonialsAPI, mediaStaticAPI } from '../utils/api';
 import configData from '../data/config.json';
 import prestationsData from '../data/prestations.json';
 import blogData from '../data/blog.json';
@@ -35,6 +35,8 @@ export const DataProvider = ({ children }) => {
   const [prestations, setPrestations] = useState([]);
   const [blog, setBlog] = useState([]);
   const [testimonials, setTestimonials] = useState([]);
+  // Photos de l'ancienne rubrique « Médias », reprises par défaut par le contenu du site
+  const [media, setMedia] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error] = useState(null);
 
@@ -42,12 +44,17 @@ export const DataProvider = ({ children }) => {
   useEffect(() => {
     // Les quatre requêtes partent en même temps au lieu de s'attendre l'une l'autre.
     const fetchData = async () => {
-      const [prestationsRes, blogRes, configRes, testimonialsRes] = await Promise.allSettled([
+      const [prestationsRes, blogRes, configRes, testimonialsRes, mediaRes] = await Promise.allSettled([
         prestationsAPI.getAll(),
         blogAPI.getAll(),
         configAPI.get(),
-        testimonialsAPI.getAll({ active: true })
+        testimonialsAPI.getAll({ active: true }),
+        mediaStaticAPI.getAll({ active: true })
       ]);
+
+      if (mediaRes.status === 'fulfilled' && Array.isArray(mediaRes.value.data)) {
+        setMedia(mediaRes.value.data);
+      }
 
       if (prestationsRes.status === 'fulfilled') {
         const res = prestationsRes.value;
@@ -179,6 +186,7 @@ export const DataProvider = ({ children }) => {
     prestations,
     blog,
     testimonials,
+    media,
     loading,
     error,
     updateConfig,

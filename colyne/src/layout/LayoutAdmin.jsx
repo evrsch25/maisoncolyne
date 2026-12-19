@@ -4,13 +4,16 @@ import {
   LayoutDashboard,
   FileText,
   Image,
-  Settings,
   LogOut,
   Menu,
   X,
   MessageSquare,
   Mail,
-  Megaphone
+  Megaphone,
+  PenLine,
+  Palette,
+  Camera,
+  Scale
 } from 'lucide-react';
 import { useState } from 'react';
 
@@ -24,15 +27,15 @@ const LayoutAdmin = () => {
 
   const menuItems = [
     { path: '/admin', label: 'Tableau de bord', icon: LayoutDashboard },
-    { path: '/admin/prestations', label: 'Prestations', icon: FileText },
-    { path: '/admin/blog', label: 'Blog', icon: FileText },
+    { path: '/admin/contenu', label: 'Contenu du site', icon: PenLine },
+    { path: '/admin/prestations', label: 'Séances', icon: Camera },
     { path: '/admin/portfolio', label: 'Portfolio', icon: Image },
-    { path: '/admin/media', label: 'Médias Statiques', icon: Image },
-    { path: '/admin/messages', label: 'Messages de contact', icon: Mail },
+    { path: '/admin/blog', label: 'Journal', icon: FileText },
     { path: '/admin/testimonials', label: 'Témoignages', icon: MessageSquare },
     { path: '/admin/actualites', label: 'Actualités', icon: Megaphone },
-    { path: '/admin/pages', label: 'Pages', icon: Settings },
-    { path: '/admin/pages-legales', label: 'Pages Légales', icon: FileText },
+    { path: '/admin/messages', label: 'Messages', icon: Mail },
+    { path: '/admin/apparence', label: 'Apparence', icon: Palette },
+    { path: '/admin/pages-legales', label: 'Pages légales', icon: Scale },
   ];
 
   const handleLogout = () => {
@@ -52,7 +55,7 @@ const LayoutAdmin = () => {
               {sidebarOpen ? <X size={24} /> : <Menu size={24} />}
             </button>
             <h1 className="text-xl font-display font-bold text-brown-dark">
-              Administration - Colyne Photographe
+              Administration · Maison Colyne
             </h1>
           </div>
           <div className="flex items-center space-x-4">

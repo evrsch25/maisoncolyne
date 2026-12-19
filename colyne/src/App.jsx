@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { DataProvider } from './context/DataContext';
 import { AuthProvider } from './context/AuthContext';
 import ThemeProvider from './components/ThemeProvider';
@@ -30,9 +30,9 @@ const Login = lazy(() => import('./pages/admin/Login'));
 const Dashboard = lazy(() => import('./pages/admin/Dashboard'));
 const PrestationsAdmin = lazy(() => import('./pages/admin/PrestationsAdmin'));
 const BlogAdmin = lazy(() => import('./pages/admin/BlogAdmin'));
-const PagesAdmin = lazy(() => import('./pages/admin/PagesAdmin'));
+const ContentAdmin = lazy(() => import('./pages/admin/ContentAdmin'));
+const AppearanceAdmin = lazy(() => import('./pages/admin/AppearanceAdmin'));
 const PortfolioAdmin = lazy(() => import('./pages/admin/PortfolioAdmin'));
-const MediaStaticAdmin = lazy(() => import('./pages/admin/MediaStaticAdmin'));
 const TestimonialsAdmin = lazy(() => import('./pages/admin/TestimonialsAdmin'));
 const ContactMessagesAdmin = lazy(() => import('./pages/admin/ContactMessagesAdmin'));
 const PagesLegalesAdmin = lazy(() => import('./pages/admin/PagesLegalesAdmin'));
@@ -95,10 +95,13 @@ function App() {
               <Route path="prestations" element={<PrestationsAdmin />} />
               <Route path="blog" element={<BlogAdmin />} />
               <Route path="portfolio" element={<PortfolioAdmin />} />
-              <Route path="media" element={<MediaStaticAdmin />} />
+              <Route path="contenu" element={<ContentAdmin />} />
+              <Route path="apparence" element={<AppearanceAdmin />} />
+              {/* Anciennes rubriques, regroupées dans « Contenu du site » */}
+              <Route path="media" element={<Navigate to="/admin/contenu?page=home" replace />} />
               <Route path="testimonials" element={<TestimonialsAdmin />} />
               <Route path="messages" element={<ContactMessagesAdmin />} />
-              <Route path="pages" element={<PagesAdmin />} />
+              <Route path="pages" element={<Navigate to="/admin/contenu" replace />} />
               <Route path="actualites" element={<ActualitesAdmin />} />
               <Route path="pages-legales" element={<PagesLegalesAdmin />} />
             </Route>

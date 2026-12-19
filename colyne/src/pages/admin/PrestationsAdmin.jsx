@@ -268,8 +268,8 @@ const PrestationsAdmin = () => {
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Prestations</h1>
-          <p className="mt-2 text-gray-600">Gérez vos offres de prestations</p>
+          <h1 className="text-3xl font-bold text-gray-900">Séances</h1>
+          <p className="mt-2 text-gray-600">Les séances proposées : textes, photos, tarifs</p>
         </div>
         <button onClick={() => openModal()} className="btn-primary flex items-center gap-2">
           <Plus size={20} />

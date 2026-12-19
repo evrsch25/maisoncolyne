@@ -1,20 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useData } from '../../context/DataContext';
 import usePageTitle from '../../hooks/usePageTitle';
 import { shortTitle, byEditorialOrder } from '../../utils/prestations';
 import usePortfolio, { getAwarded } from '../../hooks/usePortfolio';
-import { mediaStaticAPI } from '../../utils/api';
+import useContent from '../../hooks/useContent';
 import Photo from '../../components/Photo';
 import PhotoRows from '../../components/PhotoRows';
 import AwardCaption from '../../components/AwardCaption';
 
-const DEFAULT_CHAPTERS = [
-  { title: 'Le regard', text: 'Portrait féminin. Lumière juste. Rien de trop.' },
-  { title: 'La présence', text: 'Maternité & famille. Des images qui tiennent.' },
-];
-
-const Cover = ({ image, mobileImage, line, awardCount }) => (
+const Cover = ({ image, mobileImage, line, awardCount, text }) => (
   <section className="relative h-[100svh] min-h-[36rem] overflow-hidden bg-ink text-ivory">
     {/* Une seule image téléchargée : la version mobile ou la version large selon l'écran. */}
     <div className="absolute inset-0">
@@ -24,9 +19,11 @@ const Cover = ({ image, mobileImage, line, awardCount }) => (
 
     <div className="relative h-full flex flex-col justify-between pt-16 lg:pt-[4.75rem]">
       <h1 className="masthead text-center">
-        <span className="hidden md:block text-[11.4vw] whitespace-nowrap">Maison Colyne</span>
+        <span className="hidden md:block text-[11.4vw] whitespace-nowrap">{text('site.name')}</span>
         <span className="md:hidden block text-[23.5vw]">
-          Maison<br />Colyne
+          {text('site.name').split(' ').map((word, i) => (
+            <span key={i} className="block">{word}</span>
+          ))}
         </span>
       </h1>
 
@@ -35,9 +32,9 @@ const Cover = ({ image, mobileImage, line, awardCount }) => (
         {awardCount > 0 && (
           <a href="#distinctions" className="group md:text-right">
             <span className="font-display italic text-2xl md:text-3xl block leading-tight whitespace-nowrap">
-              {awardCount} photographies primées
+              {awardCount} {text('texts.homeAwardsCount')}
             </span>
-            <span className="link group-hover:opacity-60">Voir les distinctions</span>
+            <span className="link group-hover:opacity-60">{text('texts.homeAwardsLink')}</span>
           </a>
         )}
       </div>
@@ -45,14 +42,14 @@ const Cover = ({ image, mobileImage, line, awardCount }) => (
   </section>
 );
 
-const Distinctions = ({ photos, others }) => {
+const Distinctions = ({ photos, others, text }) => {
   const [lead, ...rest] = photos;
   return (
     <section id="distinctions" className="bg-ink text-ivory">
-      <h2 className="headline gutter pt-20 md:pt-28 pb-8 md:pb-12">Distinctions</h2>
+      <h2 className="headline gutter pt-20 md:pt-28 pb-8 md:pb-12">{text('texts.homeAwardsTitle')}</h2>
       {lead && (
         <figure>
-          <Photo src={lead.image} alt={lead.title || 'Photographie primée'} className="w-full h-auto" style={{ aspectRatio: lead.ratio || undefined }} />
+          <Photo src={lead.image} alt={lead.title || text('texts.awardDefault')} className="w-full h-auto" style={{ aspectRatio: lead.ratio || undefined }} />
           <figcaption className="gutter py-5 md:py-6">
             <AwardCaption photo={lead} />
           </figcaption>
@@ -131,14 +128,14 @@ const Sommaire = ({ prestations }) => {
 };
 
 /** Témoignages actifs de l'admin : mis en avant d'abord, puis dans l'ordre choisi. */
-const Temoignages = ({ items }) => {
+const Temoignages = ({ items, title }) => {
   const sorted = [...items].sort(
     (a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || (a.order || 0) - (b.order || 0)
   );
   return (
     <section className="gutter py-20 md:py-32 border-t border-ink/15">
-      <h2 className="title mb-12 md:mb-16">Témoignages</h2>
-      <div className="grid md:grid-cols-3 gap-x-10 gap-y-14">
+      <h2 className="title mb-12 md:mb-16">{title}</h2>
+      <div className="grid lg:grid-cols-3 gap-x-10 gap-y-14 max-w-3xl lg:max-w-none">
         {sorted.map((t) => (
           <figure key={t._id} className="flex flex-col">
             <blockquote className="font-display text-2xl leading-snug text-balance">
@@ -155,53 +152,44 @@ const Temoignages = ({ items }) => {
 };
 
 const Home = () => {
-  const { prestations, config, testimonials, loading: dataLoading } = useData();
+  const { prestations, config, testimonials, media, loading: dataLoading } = useData();
   const { photos, loading } = usePortfolio();
-  const [media, setMedia] = useState(null);
-
-  useEffect(() => {
-    mediaStaticAPI
-      .getAll({ page: 'accueil', active: true })
-      .then((res) => setMedia(res.success ? res.data : []))
-      .catch(() => setMedia([]));
-  }, []);
-
-  const mediaAt = (location) => media?.find((m) => m.location === location)?.image;
-  const ready = media && !loading;
+  const { text, image } = useContent();
+  const ready = !dataLoading && !loading;
 
   // Sans couverture choisie dans l'admin : le premier portrait féminin au bon format.
   const portraits = photos.filter((p) => p.category === 'portrait-feminin');
   const cover =
-    mediaAt('couverture') || portraits.find((p) => p.ratio > 1.2)?.image || mediaAt('carousel');
-  const mobileCover =
-    mediaAt('couverture-mobile') || portraits.find((p) => p.ratio < 1)?.image;
+    image('images.homeCover') ||
+    portraits.find((p) => p.ratio > 1.2)?.image ||
+    media.find((m) => m.page === 'accueil' && m.location === 'carousel')?.image;
+  const mobileCover = image('images.homeCoverMobile') || portraits.find((p) => p.ratio < 1)?.image;
 
-  usePageTitle(null, { image: cover });
+  usePageTitle(null, { image: cover, description: text('texts.seoHome') });
 
   const awarded = getAwarded(photos);
-  const otherAwards = [...(config?.awards || [])].sort((a, b) => (a.order || 0) - (b.order || 0));
+  const otherAwards = [...(config?.awards || [])]
+    .filter((award) => award.title)
+    .sort((a, b) => (a.order || 0) - (b.order || 0));
 
-  const fallbackImages = [mediaAt('bienvenue'), mediaAt('pourquoi-choisir')];
-  const chapters = DEFAULT_CHAPTERS.map((fallback, i) => {
-    const block = config?.home?.duoBlocks?.[i] || {};
-    return {
-      title: block.title || fallback.title,
-      text: block.text || fallback.text,
-      image: block.image || fallbackImages[i],
-    };
-  });
+  const chapters = [0, 1].map((i) => ({
+    title: text(`home.duoBlocks.${i}.title`),
+    text: text(`home.duoBlocks.${i}.text`),
+    image: image(`home.duoBlocks.${i}.image`),
+  }));
 
   return (
     <div className="bg-ivory">
       <Cover
         image={ready ? cover : null}
         mobileImage={ready ? mobileCover : null}
-        line={dataLoading ? '' : config?.hero?.slides?.[0]?.title || 'Portrait féminin, maternité & famille'}
+        line={dataLoading ? '' : text('hero.slides.0.title')}
         awardCount={awarded.length}
+        text={text}
       />
 
       {(awarded.length > 0 || otherAwards.length > 0) && (
-        <Distinctions photos={awarded} others={otherAwards} />
+        <Distinctions photos={awarded} others={otherAwards} text={text} />
       )}
 
       <section className="grid md:grid-cols-2">
@@ -220,11 +208,11 @@ const Home = () => {
 
       <Sommaire prestations={byEditorialOrder(prestations)} />
 
-      {testimonials.length > 0 && <Temoignages items={testimonials} />}
+      {testimonials.length > 0 && <Temoignages items={testimonials} title={text('texts.homeTestimonialsTitle')} />}
 
       <section className="bg-linen gutter py-24 md:py-40 text-center">
-        <p className="headline">L’exigence du regard.</p>
-        <Link to="/contact" className="btn-primary mt-12 md:mt-16">Réserver une séance</Link>
+        <p className="headline">{text('texts.homeClosing')}</p>
+        <Link to="/contact" className="btn-primary mt-12 md:mt-16">{text('texts.homeClosingButton')}</Link>
       </section>
     </div>
   );

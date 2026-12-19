@@ -56,7 +56,9 @@ const PhotoRows = ({ photos, target = 3, mobileTarget = 1.4, onOpen, caption, cl
   return (
     <div className={`flex flex-col ${className}`}>
       {toRows(photos, goal, ratioOf).map(({ row, width }) => {
-        const missing = wide ? goal * 0.5 - width : 0;
+        const missing = Math.max(0, wide ? goal * 0.5 - width : 0);
+        // Parts normalisées (somme = 1) : flex-grow < 1 au total laisserait la rangée incomplète.
+        const share = (value) => value / (width + missing);
         return (
           <div key={row[0]._id} className={`flex ${className}`}>
             {row.map((photo) => {
@@ -72,7 +74,7 @@ const PhotoRows = ({ photos, target = 3, mobileTarget = 1.4, onOpen, caption, cl
                 </span>
               );
               return (
-                <figure key={photo._id} className="min-w-0" style={{ flex: `${ratioOf(photo)} 1 0` }}>
+                <figure key={photo._id} className="min-w-0" style={{ flex: `${share(ratioOf(photo))} 1 0` }}>
                   {onOpen ? (
                     <button
                       type="button"
@@ -89,7 +91,7 @@ const PhotoRows = ({ photos, target = 3, mobileTarget = 1.4, onOpen, caption, cl
                 </figure>
               );
             })}
-            {missing > 0 && <span aria-hidden="true" style={{ flex: `${missing} 1 0` }} />}
+            {missing > 0 && <span aria-hidden="true" style={{ flex: `${share(missing)} 1 0` }} />}
           </div>
         );
       })}

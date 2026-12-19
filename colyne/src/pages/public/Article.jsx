@@ -1,6 +1,7 @@
 import { useParams, Link, Navigate } from 'react-router-dom';
 import { useData } from '../../context/DataContext';
 import usePageTitle from '../../hooks/usePageTitle';
+import useContent from '../../hooks/useContent';
 import Photo from '../../components/Photo';
 
 const formatDate = (value) => {
@@ -14,8 +15,9 @@ const Article = () => {
   const { slug } = useParams();
   const { blog, loading } = useData();
   const article = blog.find((post) => post.slug === slug);
+  const { text } = useContent();
 
-  usePageTitle(article ? article.title : 'Journal', {
+  usePageTitle(article ? article.title : text('texts.journalTitle'), {
     description: article?.excerpt,
     image: article?.mainImage || article?.featured_image,
     type: 'article'
@@ -65,7 +67,7 @@ const Article = () => {
             </Link>
           ))}
           <div className="border-t border-ink/25 pt-8">
-            <Link to="/blog" className="link">Tout le journal</Link>
+            <Link to="/blog" className="link">{text('texts.journalAllLink')}</Link>
           </div>
         </nav>
       )}

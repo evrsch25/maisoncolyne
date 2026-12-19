@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import usePageTitle from '../../hooks/usePageTitle';
+import useContent from '../../hooks/useContent';
 import usePortfolio, { getAwarded } from '../../hooks/usePortfolio';
 import PhotoRows from '../../components/PhotoRows';
 import Lightbox from '../../components/Lightbox';
@@ -27,9 +28,8 @@ const editorialOrder = (photos) => {
 };
 
 const Portfolio = () => {
-  usePageTitle('Portfolio', {
-    description: 'Portfolio de Maison Colyne : portraits féminins, grossesse, nouveau-nés, bébés, familles et mariages, dont plusieurs photographies primées.'
-  });
+  const { text } = useContent();
+  usePageTitle(text('texts.portfolioTitle'), { description: text('texts.seoPortfolio') });
   const { photos, loading, error } = usePortfolio();
   const [filter, setFilter] = useState('all');
   const [opened, setOpened] = useState(null);
@@ -41,7 +41,7 @@ const Portfolio = () => {
 
   return (
     <div className="animate-fade-in">
-      <h1 className="headline gutter pt-12 md:pt-20 pb-8 md:pb-12">Portfolio</h1>
+      <h1 className="headline gutter pt-12 md:pt-20 pb-8 md:pb-12">{text('texts.portfolioTitle')}</h1>
 
       <div className="gutter pb-8 flex flex-wrap gap-x-6 gap-y-1" role="group" aria-label="Filtrer les photographies">
         {/* Une rubrique sans photo (ex. Mariage avant le premier ajout) n'est pas proposée. */}
@@ -74,7 +74,7 @@ const Portfolio = () => {
       </div>
 
       <div className="gutter py-24 md:py-36 text-center">
-        <Link to="/contact" className="btn-primary">Réserver une séance</Link>
+        <Link to="/contact" className="btn-primary">{text('texts.portfolioButton')}</Link>
       </div>
 
       {opened && (

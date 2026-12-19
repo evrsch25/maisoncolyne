@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useData } from '../../context/DataContext';
 import usePageTitle from '../../hooks/usePageTitle';
+import useContent from '../../hooks/useContent';
 import Photo from '../../components/Photo';
 
 const formatDate = (value) => {
@@ -14,18 +15,17 @@ const imageOf = (post) => post.mainImage || post.featured_image;
 
 /** Une de journal : un article d'ouverture, les autres en colonnes séparées par des filets. */
 const Blog = () => {
-  usePageTitle('Journal', {
-    description: 'Le journal de Maison Colyne : conseils pour préparer sa séance photo, coulisses et actualités.'
-  });
+  const { text } = useContent();
+  usePageTitle(text('texts.journalTitle'), { description: text('texts.seoJournal') });
   const { blog, loading } = useData();
   const [lead, ...others] = blog;
 
   return (
     <div className="animate-fade-in">
-      <h1 className="headline text-center gutter pt-10 md:pt-14 pb-6 md:pb-8">Journal</h1>
+      <h1 className="headline text-center gutter pt-10 md:pt-14 pb-6 md:pb-8">{text('texts.journalTitle')}</h1>
 
       <div className="gutter pb-24 md:pb-36">
-        {!lead && !loading && <p className="border-t border-ink py-16 text-center text-muted">Aucun article pour le moment.</p>}
+        {!lead && !loading && <p className="border-t border-ink py-16 text-center text-muted">{text('texts.journalEmpty')}</p>}
 
         {lead && (
           <Link to={`/blog/${lead.slug}`} className="group grid md:grid-cols-12 gap-6 md:gap-8 border-t-[3px] border-ink pt-6 md:pt-8 pb-10 md:pb-14">

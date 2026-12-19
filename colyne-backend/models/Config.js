@@ -44,6 +44,10 @@ const configSchema = new mongoose.Schema({
       order: { type: Number, default: 0 }
     }]
   },
+  // Textes et photos du site modifiables dans l'admin (Contenu du site).
+  // Clés et valeurs par défaut : colyne/src/content/siteContent.js
+  texts: { type: mongoose.Schema.Types.Mixed, default: {} },
+  images: { type: mongoose.Schema.Types.Mixed, default: {} },
   // Section « Cartes cadeaux » de la page Séances
   giftCard: {
     title: { type: String, default: '' },

@@ -2,6 +2,7 @@ import { useParams, Link, Navigate } from 'react-router-dom';
 import { useData } from '../../context/DataContext';
 import ContactForm from '../../components/ContactForm';
 import usePageTitle from '../../hooks/usePageTitle';
+import useContent from '../../hooks/useContent';
 import { shortTitle } from '../../utils/prestations';
 import Photo from '../../components/Photo';
 
@@ -9,8 +10,9 @@ const PrestationDetail = () => {
   const { slug } = useParams();
   const { prestations, loading } = useData();
   const prestation = prestations.find((p) => p.slug === slug);
+  const { text } = useContent();
 
-  usePageTitle(prestation ? prestation.title : 'Séances', {
+  usePageTitle(prestation ? prestation.title : text('texts.seancesTitle'), {
     description: prestation?.shortDescription || prestation?.description,
     image: prestation?.mainImage || prestation?.image
   });
@@ -46,7 +48,7 @@ const PrestationDetail = () => {
             <p className="mt-8 text-muted">
               {[prestation.location, prestation.basePrice].filter(Boolean).join(', ').replace(/, À/, ', à')}
             </p>
-            <a href="#reserver" className="btn-primary mt-8">Réserver cette séance</a>
+            <a href="#reserver" className="btn-primary mt-8">{text('texts.seanceBookButton')}</a>
           </div>
         </div>
       </section>
@@ -67,7 +69,7 @@ const PrestationDetail = () => {
 
       {prices.length > 0 && (
         <section className="gutter py-20 md:py-32">
-          <h2 className="title mb-10 md:mb-14">Les collections</h2>
+          <h2 className="title mb-10 md:mb-14">{text('texts.seanceCollectionsTitle')}</h2>
           {prices.map((detail, i) => (
             <div key={i} className="border-t border-ink/25 py-8 md:py-10 grid md:grid-cols-12 gap-3 md:gap-8">
               <h3 className="md:col-span-4 text-3xl md:text-4xl leading-tight">
@@ -98,7 +100,7 @@ const PrestationDetail = () => {
 
       <section id="reserver" className="bg-linen gutter py-20 md:py-32 scroll-mt-20">
         <div className="grid lg:grid-cols-12 gap-10">
-          <h2 className="title lg:col-span-5">Réserver</h2>
+          <h2 className="title lg:col-span-5">{text('texts.seanceBookTitle')}</h2>
           <div className="lg:col-span-7">
             <ContactForm key={prestation.slug} defaultType={prestation.title} />
           </div>
@@ -106,7 +108,7 @@ const PrestationDetail = () => {
       </section>
 
       <div className="gutter py-10 text-center">
-        <Link to="/prestations" className="link">Toutes les séances</Link>
+        <Link to="/prestations" className="link">{text('texts.seanceAllLink')}</Link>
       </div>
     </div>
   );

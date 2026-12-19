@@ -1,15 +1,17 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
+import useContent from '../hooks/useContent';
 
+// Intitulés modifiables dans l'admin : Contenu du site > Menu & pied de page
 const LEFT = [
-  { path: '/portfolio', label: 'Portfolio' },
-  { path: '/prestations', label: 'Séances' },
+  { path: '/portfolio', key: 'texts.navPortfolio' },
+  { path: '/prestations', key: 'texts.navSeances' },
 ];
 const RIGHT = [
-  { path: '/a-propos', label: 'À propos' },
-  { path: '/blog', label: 'Journal' },
-  { path: '/contact', label: 'Contact' },
+  { path: '/a-propos', key: 'texts.navAbout' },
+  { path: '/blog', key: 'texts.navJournal' },
+  { path: '/contact', key: 'texts.navContact' },
 ];
 
 const navLinkClass = ({ isActive }) =>
@@ -17,6 +19,7 @@ const navLinkClass = ({ isActive }) =>
 
 const Header = () => {
   const { pathname } = useLocation();
+  const { text } = useContent();
   const isHome = pathname === '/';
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [onCover, setOnCover] = useState(isHome);
@@ -61,8 +64,8 @@ const Header = () => {
       >
         <div className="gutter h-16 lg:h-20 grid grid-cols-[1fr_auto_1fr] items-center">
           <nav className="hidden lg:flex gap-8" aria-label="Navigation principale">
-            {LEFT.map(({ path, label }) => (
-              <NavLink key={path} to={path} className={navLinkClass}>{label}</NavLink>
+            {LEFT.map(({ path, key }) => (
+              <NavLink key={path} to={path} className={navLinkClass}>{text(key)}</NavLink>
             ))}
           </nav>
 
@@ -72,12 +75,12 @@ const Header = () => {
               onCover || isMenuOpen ? 'invisible' : ''
             }`}
           >
-            Maison Colyne
+            {text('site.name')}
           </Link>
 
           <nav className="hidden lg:flex gap-8 justify-end lg:col-start-3" aria-label="Navigation secondaire">
-            {RIGHT.map(({ path, label }) => (
-              <NavLink key={path} to={path} className={navLinkClass}>{label}</NavLink>
+            {RIGHT.map(({ path, key }) => (
+              <NavLink key={path} to={path} className={navLinkClass}>{text(key)}</NavLink>
             ))}
           </nav>
 
@@ -98,7 +101,7 @@ const Header = () => {
           className="lg:hidden fixed inset-0 z-40 bg-ink text-ivory gutter pt-24 pb-10 overflow-y-auto animate-fade-in flex flex-col justify-end"
           aria-label="Menu"
         >
-          {[{ path: '/', label: 'Accueil' }, ...LEFT, ...RIGHT].map(({ path, label }) => (
+          {[{ path: '/', key: 'texts.navHome' }, ...LEFT, ...RIGHT].map(({ path, key }) => (
             <NavLink
               key={path}
               to={path}
@@ -107,7 +110,7 @@ const Header = () => {
                 `font-display text-[13vw] sm:text-7xl leading-[1.12] tracking-tight ${isActive ? 'italic' : ''}`
               }
             >
-              {label}
+              {text(key)}
             </NavLink>
           ))}
         </nav>

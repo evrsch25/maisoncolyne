@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useData } from '../../context/DataContext';
 import usePageTitle from '../../hooks/usePageTitle';
+import useContent from '../../hooks/useContent';
 import { byEditorialOrder, shortTitle, GIFT_CARD } from '../../utils/prestations';
 import Photo from '../../components/Photo';
 
@@ -8,15 +9,14 @@ import Photo from '../../components/Photo';
 const SPANS = ['md:col-span-7', 'md:col-span-5', 'md:col-span-5', 'md:col-span-7'];
 
 const Prestations = () => {
-  usePageTitle('Séances', {
-    description: 'Les séances photo Maison Colyne en Dordogne : grossesse, naissance, bébé et enfant, famille, portrait féminin. Déroulé, tarifs et réservation.'
-  });
-  const { prestations, config } = useData();
-  const gift = config?.giftCard || {};
+  const { text, image } = useContent();
+  usePageTitle(text('texts.seancesTitle'), { description: text('texts.seoSeances') });
+  const { prestations } = useData();
+  const giftImage = image('giftCard.image');
 
   return (
     <div className="animate-fade-in">
-      <h1 className="headline gutter pt-12 md:pt-20 pb-10 md:pb-16">Séances</h1>
+      <h1 className="headline gutter pt-12 md:pt-20 pb-10 md:pb-16">{text('texts.seancesTitle')}</h1>
 
       <div className="px-2 md:px-3 grid md:grid-cols-12 gap-x-3 gap-y-12 md:gap-y-20">
         {byEditorialOrder(prestations).map((p, i) => (
@@ -38,24 +38,23 @@ const Prestations = () => {
       </div>
 
       <div className="gutter py-24 md:py-36 text-center">
-        <Link to="/contact" className="btn-primary">Réserver une séance</Link>
+        <Link to="/contact" className="btn-primary">{text('texts.seancesButton')}</Link>
       </div>
 
-      {/* Textes et photo modifiables dans l'admin : Pages > Cartes cadeaux */}
+      {/* Textes et photo modifiables dans l'admin : Contenu du site > Séances */}
       <section id="cartes-cadeaux" className="bg-linen scroll-mt-20 md:grid md:grid-cols-12">
-        {gift.image && (
+        {giftImage && (
           <div className="md:col-span-5 h-[110vw] md:h-auto md:min-h-[36rem] overflow-hidden">
-            <Photo src={gift.image} alt="" sizes="(min-width: 768px) 42vw, 100vw" className="w-full h-full object-cover" />
+            <Photo src={giftImage} alt="" sizes="(min-width: 768px) 42vw, 100vw" className="w-full h-full object-cover" />
           </div>
         )}
-        <div className={`gutter py-20 md:py-32 ${gift.image ? 'md:col-span-7' : 'md:col-span-12'}`}>
-          <h2 className="title">{gift.title || 'Cartes cadeaux'}</h2>
+        <div className={`gutter py-20 md:py-32 ${giftImage ? 'md:col-span-7' : 'md:col-span-12'}`}>
+          <h2 className="title">{text('giftCard.title')}</h2>
           <p className="mt-8 text-lg leading-relaxed whitespace-pre-line max-w-xl">
-            {gift.text ||
-              "Offrez une séance photo à quelqu'un qui compte pour vous. Écrivez-moi pour composer la carte cadeau ensemble."}
+            {text('giftCard.text')}
           </p>
           <Link to={`/contact?type=${encodeURIComponent(GIFT_CARD)}`} className="btn-primary mt-10">
-            Demander une carte cadeau
+            {text('texts.giftCardButton')}
           </Link>
         </div>
       </section>
