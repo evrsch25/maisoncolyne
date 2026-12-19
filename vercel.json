@@ -1,20 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "services": {
-    "colyne": {
-      "root": "colyne",
-      "framework": "vite",
-      "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
-    },
-    "colyne-backend": {
-      "root": "colyne-backend",
-      "framework": "express",
-      "entrypoint": "server.js"
-    }
-  },
+  "framework": "vite",
+  "installCommand": "cd colyne && npm ci --include=dev",
+  "buildCommand": "cd colyne && npm run build",
+  "outputDirectory": "colyne/dist",
   "rewrites": [
-    { "source": "/api/(.*)", "destination": { "service": "colyne-backend" } },
-    { "source": "/uploads/(.*)", "destination": { "service": "colyne-backend" } },
-    { "source": "/(.*)", "destination": { "service": "colyne" } }
+    { "source": "/api/:path*", "destination": "https://maisoncolyne.fr/api/:path*" },
+    { "source": "/uploads/:path*", "destination": "https://maisoncolyne.fr/uploads/:path*" },
+    { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
